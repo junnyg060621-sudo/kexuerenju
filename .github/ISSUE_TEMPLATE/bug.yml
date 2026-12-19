@@ -1,0 +1,19 @@
+name: 反馈使用问题
+description: 报告计时、秘卷、自动 Ban 或启动异常
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 工具版本、MuMu 版本、游戏画面分辨率和窗口模式
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 操作步骤、期望结果和实际表现
+      description: 自动 Ban 请注明名额、目标形态和漏选时机。计时异常请注明忍者、查克拉变化和技能。
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "请勿提交账号、聊天、用户名路径、完整日志或未脱敏录像。"
