@@ -6,7 +6,7 @@ from win32com.client import Dispatch
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = "科学忍具.exe"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 REPOSITORY = "junnyg060621-sudo/kexuerenju"  # Only set to a verified owner/repository at build time.
 OPTIONS = "更新设置.json"
 

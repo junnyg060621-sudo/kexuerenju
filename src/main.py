@@ -8,8 +8,8 @@ from logging.handlers import RotatingFileHandler
 
 import win32gui
 import win32process
-from PyQt6.QtWidgets import QApplication, QWidget
-from PyQt6.QtCore import QTimer
+from PyQt6.QtWidgets import QApplication, QWidget, QMessageBox
+from PyQt6.QtCore import QTimer, QSettings
 
 from src.capture import capture_loop, get_mumu_geometry
 from src.detector import detector_loop, TargetState
@@ -43,6 +43,22 @@ def sync_overlays(overlays, enabled, geometry, foreground):
             overlay.clear_hint()
 
 
+def show_usage_notice(parent, settings):
+    key = "notices/friendlyMatches"
+    if settings.value(key, False, type=bool):
+        return
+    notice = QMessageBox(parent)
+    notice.setWindowTitle("科学忍具 · 使用提醒")
+    notice.setIcon(QMessageBox.Icon.Information)
+    notice.setText("记替身功能仅供好友切磋使用。")
+    notice.addButton("我知道了", QMessageBox.ButtonRole.AcceptRole)
+    notice.exec()
+    settings.setValue(key, True)
+    settings.sync()
+    if settings.status() != QSettings.Status.NoError:
+        logging.warning("未能保存使用提醒状态")
+
+
 def main(startup_check=None):
     from src.beta_client import BetaWindow
     config = load_config()
@@ -63,7 +79,7 @@ def main(startup_check=None):
         ],
     )
     logging.info(
-        "科学忍具 build=1.0.2 启动 config=%s mode=%s confirmation_ms=%s CD=15s",
+        "科学忍具 build=1.0.3 启动 config=%s mode=%s confirmation_ms=%s CD=15s",
         CONFIG_PATH, config.detection_mode, config.confirmation_ms,
     )
 
@@ -139,6 +155,8 @@ def main(startup_check=None):
 
     client = BetaWindow(catalog, ban_runtime, stop_hotkey, overlays, set_overlays_enabled, bool(startup_check))
     client.show()
+    if not startup_check:
+        show_usage_notice(client, QSettings("Kexuerenju", "Client"))
     if startup_check:
         def finish_startup_check():
             atomic_json(startup_check, {

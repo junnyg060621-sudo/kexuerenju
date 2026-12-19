@@ -266,7 +266,7 @@ class Bridge(QObject):
 class BetaWindow(QMainWindow):
     def __init__(self, catalog, runtime, hotkey, overlays, enabled, checking=False):
         super().__init__()
-        self.setWindowTitle("科学忍具 · v1.0.2")
+        self.setWindowTitle("科学忍具 · v1.0.3")
         self.setWindowIcon(QIcon(str(UI / "ninju.ico")))
         self.setMinimumSize(900, 580)
         screen = self.screen().availableGeometry()

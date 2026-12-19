@@ -1,4 +1,4 @@
-document.title='科学忍具 · v1.0.2'
+document.title='科学忍具 · v1.0.3'
 $('.version').outerHTML='<button class="version" data-go="6" aria-label="关于科学忍具" title="关于科学忍具与更新记录"><span>关于科学忍具</span><em>1.0</em></button>'
 $('.status').outerHTML='<div id="live" style="min-width:0;text-align:right"><b id="connection"></b><small id="reason" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw"></small></div><button class="primary" id="arm" disabled>正在连接</button>'
 $('.brand svg').outerHTML='<img width="40" height="40" alt="" src="data:image/png;base64,'+data.logo+'">'
@@ -85,14 +85,14 @@ function aboutPage(){
  </div>
  <div class="split">
  <div class="panel"><h2>更新记录</h2>
- <h3>v1.0.2 <small>当前版本</small></h3><p>超影 5 位改用内置识别，无需另装 OCR。仅通过模拟测试，实战请留意名额并及时接管。</p><h3>v1.0.1</h3><p>预选 1 人即可开启自动 Ban。名额有余时保留游戏原选，不再跳过整局。</p><h3>v1.0.0</h3><p>统一使用安装版。启动时检查更新，有新版时左下角显示绿点，点击后可自行下载。</p><h3>Beta 5</h3><p>公开包不含游戏头像和截图。首次使用自动 Ban 请先同步官网头像。识别参数已经调整，请留意误判。</p><h3>Beta 4</h3><p>统一程序、任务栏和安装包图标。新增关于页面，升级时保留个人设置并清理已核实的旧程序文件。</p>
+ <h3>v1.0.3 <small>当前版本</small></h3><p>首次打开时提醒记替身功能的适用范围。</p><h3>v1.0.2</h3><p>超影 5 位改用内置识别，无需另装 OCR。仅通过模拟测试，实战请留意名额并及时接管。</p><h3>v1.0.1</h3><p>预选 1 人即可开启自动 Ban。名额有余时保留游戏原选，不再跳过整局。</p><h3>v1.0.0</h3><p>统一使用安装版。启动时检查更新，有新版时左下角显示绿点，点击后可自行下载。</p><h3>Beta 5</h3><p>公开包不含游戏头像和截图。首次使用自动 Ban 请先同步官网头像。识别参数已经调整，请留意误判。</p><h3>Beta 4</h3><p>统一程序、任务栏和安装包图标。新增关于页面，升级时保留个人设置并清理已核实的旧程序文件。</p>
  <h3>Beta 3</h3><p>支持 Windows 搜索、安装和卸载。新增本地数据管理，修复首次运行时查克拉采样位置不准的问题。</p>
  <h3>Beta 2</h3><p>按优先级预选忍者，自动读取 Ban 名额。支持替身计时、秘卷提示和官网忍者同步。</p>
  </div>
  <div class="panel"><h2>使用须知</h2>
  <h3>自动操作与账号风险</h3><p>自动 Ban 会在前台移动鼠标、选择并锁定忍者。按 <kbd>F8</kbd> 可全局停止。识别可能出错，无法保证在 13 秒内完成。</p>
  <h3>隐私与本地数据</h3><p>识别时读取 MuMu 画面，默认不录像、不保存诊断截图。手动同步会访问腾讯官网，检查更新会访问 GitHub。</p>
- <h3>免责声明</h3><p><strong>自动 Ban 仍可能漏 Ban，请在倒计时结束前核对，必要时手动补选。</strong>本工具为非官方项目，与游戏及模拟器厂商无隶属关系。请先核对游戏规则，自动操作可能影响账号安全。</p>
+ <h3>免责声明</h3><p><strong>记替身功能仅供好友切磋使用。</strong></p><p><strong>自动 Ban 仍可能漏 Ban，请在倒计时结束前核对，必要时手动补选。</strong>本工具为非官方项目，与游戏及模拟器厂商无隶属关系。请先核对游戏规则，自动操作可能影响账号安全。</p>
  </div></div>
  <div class="row"><button class="secondary" data-native="notices">查看开源许可</button><button data-go="5">前往偏好设置</button></div></section>`
 }

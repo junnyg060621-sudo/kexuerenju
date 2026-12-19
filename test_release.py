@@ -15,6 +15,18 @@ from src.vision import _templates
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_usage_notice_once_per_user(self):
+        from unittest.mock import patch
+        from PyQt6.QtCore import QSettings
+        from src.main import show_usage_notice
+        with tempfile.TemporaryDirectory() as tmp, patch("src.main.QMessageBox") as box:
+            for profile in ("first", "first", "second"):
+                store = QSettings(str(Path(tmp)/(profile+".ini")), QSettings.Format.IniFormat)
+                show_usage_notice(None, store)
+                del store
+            self.assertEqual(box.return_value.exec.call_count, 2)
+            box.return_value.setText.assert_called_with("记替身功能仅供好友切磋使用。")
+
     def test_empty_profile(self):
         with tempfile.TemporaryDirectory() as tmp:
             c = Catalog(data_dir=tmp)
