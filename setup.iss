@@ -1,31 +1,32 @@
 [Setup]
 AppId={{905B50CC-9939-419B-B2CD-6902E62445D5}
 AppName=科学忍具
-AppVersion=1.0.0-beta.5
-AppVerName=科学忍具 Beta 5
-DefaultDirName={localappdata}\Programs\科学忍具-Beta5
+AppVersion=1.0.0
+AppVerName=科学忍具 1.0.0
+DefaultDirName={localappdata}\Programs\科学忍具
 DisableDirPage=no
 DisableWelcomePage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=out
-OutputBaseFilename=Kexuerenju-Setup-Beta5-x64
+OutputBaseFilename=Kexuerenju-Setup-x64
 Compression=zip/1
 WizardStyle=modern
 SetupIconFile=prototype\ninju.ico
 UninstallDisplayIcon={app}\科学忍具.exe
-UninstallDisplayName=科学忍具 Beta 5
+UninstallDisplayName=科学忍具 1.0.0
 RestartApplications=no
 [Languages]
 Name: "zh"; MessagesFile: "ChineseSimplified.isl"
 [Tasks]
 Name: "desktop"; Description: "创建桌面快捷方式"; Flags: unchecked
 [Files]
-Source: "stage\科学忍具\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "stage\科学忍具\runtime\python313._pth"; DestDir: "{app}\runtime"; Flags: onlyifdoesntexist
+Source: "stage\科学忍具\*"; Excludes: "runtime\python313._pth"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
-Name: "{userprograms}\科学忍具 (Beta5)"; Filename: "{app}\科学忍具.exe"; WorkingDir: "{app}"
-Name: "{userdesktop}\科学忍具 (Beta5)"; Filename: "{app}\科学忍具.exe"; WorkingDir: "{app}"; Tasks: desktop
+Name: "{userprograms}\科学忍具"; Filename: "{app}\科学忍具.exe"; WorkingDir: "{app}"
+Name: "{userdesktop}\科学忍具"; Filename: "{app}\科学忍具.exe"; WorkingDir: "{app}"; Tasks: desktop
 [Run]
 Filename: "{app}\科学忍具.exe"; Description: "启动科学忍具"; Flags: postinstall nowait skipifsilent unchecked
 [UninstallRun]

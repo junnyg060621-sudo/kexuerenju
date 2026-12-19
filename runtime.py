@@ -1,8 +1,9 @@
 """Install pinned Windows wheels into the launcher's private CPython runtime."""
 import hashlib
 import json
+import os
 from pathlib import Path
-import shutil
+import threading
 import sys
 import urllib.request
 import zipfile
@@ -11,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = Path(__file__).resolve().parent
 
 
-def fetch(item, folder):
+def fetch(item, folder, report):
     url = item["url"]
     if not url.startswith("https://files.pythonhosted.org/") or not url.endswith(".whl"):
         raise ValueError("Invalid wheel URL")
@@ -23,7 +24,9 @@ def fetch(item, folder):
             return hashlib.file_digest(f, "sha256").hexdigest() == item["sha256"]
     for retry in range(3):
         if valid():
+            report(item,item["size"])
             return path
+        report(item,0)
         print("正在下载", path.name, flush=True)
         try:
             step = 4194304
@@ -33,14 +36,22 @@ def fetch(item, folder):
                     req = urllib.request.Request(url, headers={"Range": f"bytes={pos}-{last}"})
                     with urllib.request.urlopen(req,timeout=45) as src:
                         if src.status == 200 and pos == 0:
-                            shutil.copyfileobj(src, dest)
+                            while chunk := src.read1(65536):
+                                if dest.tell()+len(chunk)>item["size"]:
+                                    raise OSError("文件过大")
+                                dest.write(chunk)
+                                report(item,dest.tell())
                             break
                         if src.headers.get("Content-Range") != f"bytes {pos}-{last}/{item['size']}":
                             raise OSError("服务器未正确响应分段请求")
-                        raw = src.read(step+1)
-                        if len(raw) != last-pos+1:
+                        while chunk := src.read1(65536):
+                            if dest.tell()+len(chunk)>last+1:
+                                raise OSError("分段过长")
+                            dest.write(chunk)
+                            report(item,dest.tell())
+                        if dest.tell() != last+1:
                             raise OSError("下载不完整")
-                        dest.write(raw)
+
         except OSError:
             if retry == 2:
                 raise
@@ -53,17 +64,29 @@ def install(folder, runtime):
     folder.mkdir(exist_ok=True)
     wheels = json.loads((ROOT / "wheels.json").read_bytes())
     installed = {}
+    lock = threading.Lock()
+    counts = {}
+    total = sum(w["size"] for w in wheels)
+    def report(item,n):
+        with lock:
+            counts[item["url"]] = n
+            print("PROGRESS",sum(counts.values()),total,flush=True)
+    report(wheels[0],0)
     with ThreadPoolExecutor(4) as pool:
-        for path in pool.map(lambda w: fetch(w, folder), wheels):
-            print("正在安装", path.name, flush=True)
-            with zipfile.ZipFile(path) as archive:
-                site = runtime / "Lib/site-packages"
-                archive.extractall(site)
-                for member in archive.infolist():
-                    if not member.is_dir():
-                        with (site/member.filename).open("rb") as inp:
-                            installed[member.filename] = hashlib.file_digest(inp, "sha256").hexdigest()
-            (runtime/"wheel-files.json").write_text(json.dumps(installed), encoding="utf8")
+        paths = list(pool.map(lambda w: fetch(w, folder, report), wheels))
+    print("INSTALL",flush=True)
+    if os.environ.get("NINJU_PROGRESS") and input() != "OK":
+        raise SystemExit(1)
+    for path in paths:
+        print("正在安装", path.name, flush=True)
+        with zipfile.ZipFile(path) as archive:
+            site = runtime / "Lib/site-packages"
+            archive.extractall(site)
+            for member in archive.infolist():
+                if not member.is_dir():
+                    with (site/member.filename).open("rb") as inp:
+                        installed[member.filename] = hashlib.file_digest(inp, "sha256").hexdigest()
+        (runtime/"wheel-files.json").write_text(json.dumps(installed), encoding="utf8")
     (runtime/"python313._pth").write_text(
         "python313.zip\n.\nLib/site-packages\nLib/site-packages/win32\n"
         "Lib/site-packages/win32/lib\nLib/site-packages/Pythonwin\n"

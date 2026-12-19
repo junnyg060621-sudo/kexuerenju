@@ -26,6 +26,8 @@ class Options:
         self.window = bridge.parent()
         self.file = ROOT / OPTIONS
         self.running = False
+        self.cancel = None
+        self.available = None
         self.reset = False
         self.opts = {}
         try:
@@ -41,7 +43,7 @@ class Options:
         s = self.b.runtime.snapshot()
         return self.b.checking or self.b.pending or self.b.task or s["active"] or s["recording"]
 
-    def job(self, fn, done, silent=False):
+    def job(self, fn, done, silent=False, failed=None):
         if self.running:
             self.b.message.emit("更新任务正在进行")
             return
@@ -60,46 +62,60 @@ class Options:
             try:
                 done(result.result())
             except Exception as exc:
-                if not silent:
+                if failed:
+                    failed(exc)
+                elif not silent:
                     self.b.message.emit(str(exc))
         threading.Thread(target=work,daemon=True).start()
         QTimer.singleShot(300,poll)
 
+    def tag(self):
+        return self.available["tag"] if self.available else ""
+
     def check(self, auto=False):
-        if not REPOSITORY:
-            self.b.message.emit("此本地测试版未开放在线更新")
+        if self.running or self.b.checking:
             return
         if not auto:
-            self.b.message.emit("正在检查 GitHub 正式版本…")
+            self.b.message.emit("正在检查正式版更新…")
+
         def show(item):
             if auto and not self.opts.get("auto", True):
                 return
-            if not item:
-                if not auto:
-                    self.b.message.emit("已是最新版本")
-                return
-            if auto and item['tag']==self.opts.get('skip'):
-                return
-            if self.busy() or not self.window.isActiveWindow() or QApplication.activeModalWidget():
-                QTimer.singleShot(3000,lambda:show(item))
-                return
-            box=QMessageBox(self.window)
-            box.setWindowTitle("发现新版本")
-            box.setTextFormat(Qt.TextFormat.PlainText)
-            box.setText(f"{item['tag']}   {item['size']/1048576:.1f} MB\n\n"+item['notes'])
-            now=box.addButton("下载更新",QMessageBox.ButtonRole.AcceptRole)
-            skip=box.addButton("跳过此版本",QMessageBox.ButtonRole.DestructiveRole)
-            box.addButton("稍后提醒",QMessageBox.ButtonRole.RejectRole)
-            box.exec()
-            if box.clickedButton()==skip:
-                self.opts['skip']=item['tag']
-                atomic_json(self.file,self.opts)
-            if box.clickedButton()==now and not self.busy():
-                path=QFileDialog.getExistingDirectory(self.window,"选择更新包下载目录",str(ROOT.parent))
-                if path:
-                    self.b.message.emit("正在下载并校验…")
-                    self.job(lambda:updates.download(item,Path(path)),lambda p:QMessageBox.information(self.window,"已校验下载文件",str(p)))
+            self.available = item
+            self.b.updateStatus.emit(self.tag())
+            if not item and not auto:
+                self.b.message.emit("已是最新正式版")
         self.job(updates.check,show,auto)
+
+    def download(self):
+        item = self.available
+        if not item or self.running:
+            return
+        if self.busy():
+            self.b.message.emit("请先停止自动 Ban 或采集，等待同步完成")
+            return
+        folder = QFileDialog.getExistingDirectory(self.window,"选择安装包下载目录",str(ROOT.parent))
+        if not folder:
+            return
+        cancel = self.cancel = threading.Event()
+        def progress(n,total):
+            self.b.transfer.emit(json.dumps([n,total]))
+        progress(0,item["size"])
+        def failed(exc):
+            self.cancel = None
+            self.b.transfer.emit("[]")
+            self.b.message.emit("已取消下载" if cancel.is_set() else "下载失败，请重试。"+str(exc))
+        def done(path):
+            self.cancel = None
+            self.b.transfer.emit("[]")
+            self.b.message.emit("校验通过，请退出科学忍具后运行安装包")
+            subprocess.Popen(["explorer.exe", "/select,", str(path)])
+        self.job(lambda:updates.download(item,Path(folder),cancel,progress),done,failed=failed)
+
+    def cancel_download(self):
+        if self.cancel:
+            self.cancel.set()
+            self.b.transfer.emit("[-1]")
 
     def open(self):
         if self.busy() or self.running:

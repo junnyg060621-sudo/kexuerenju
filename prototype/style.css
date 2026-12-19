@@ -70,3 +70,9 @@ aside .version{justify-content:space-between;gap:6px;padding:0 12px;margin:12px 
 .quick-guide kbd{font-size:13px;white-space:nowrap}
 
 .avatar>b{display:grid;place-items:center;width:100%;height:100%;background:#292932;font-size:14px}
+
+.version.has-update{color:#d7f9e5}
+.version.has-update:before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:#54df99;box-shadow:0 0 0 3px #54df9919}
+.version.has-update span{margin-right:auto}
+.about .update p{white-space:nowrap}
+.transfer progress{display:block;width:100%;height:8px;accent-color:#54df99}.transfer small{font-variant-numeric:tabular-nums;display:inline-block;margin-right:10px}.transfer button{padding:6px 8px;font-size:13px}

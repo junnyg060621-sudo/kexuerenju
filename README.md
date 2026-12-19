@@ -1,24 +1,21 @@
 <p align="center"><img src="images/icon.png" width="84" alt="科学忍具图标"></p>
 <h1 align="center">科学忍具</h1>
 <p align="center">替身倒计时 · 秘卷提示 · 赛前忍者预选</p>
-<p align="center">Windows x64　·　MuMu 模拟器　·　Beta 5 预发布版</p>
+<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.0 正式版</p>
 
 科学忍具是《火影忍者》手游的非官方桌面工具。可以只开计时和秘卷提示，也可以在匹配前按优先级排好想禁用的忍者。
 
-## 下载 Beta 5
+## 下载 v1.0.0
 
-| 版本 | 适合谁 | 启动方式 |
-| --- | --- | --- |
-| [安装版 · 13.6 MB](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.0-beta.5/Kexuerenju-Setup-Beta5-x64.exe) | 想从 Windows 搜索启动的用户 | 运行安装程序，选择空目录，再搜索「科学忍具 (Beta5)」 |
-| [便携版 · 11.2 MB](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.0-beta.5/Kexuerenju-Portable-Beta5-x64.zip) | 想自己管理程序目录的用户 | 完整解压到可写目录，双击「科学忍具.exe」 |
+[下载 Windows x64 安装版](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.0/Kexuerenju-Setup-x64.exe)
 
-两种版本任选其一，无需另装 Python。首次启动需联网下载约 **224 MB** 的依赖，请预留 **1.5 GB** 空间。下载中断后重新启动即可重试。测试包未签名，客户端暂未启用在线更新。
+运行安装程序，选择安装目录，完成后在 Windows 搜索「科学忍具」。无需另装 Python。首次启动需联网下载约 **224 MB** 的依赖，请预留 **1.5 GB** 空间。首次下载和版本更新均显示进度，可取消下载。重新启动时会复用已校验的依赖。安装包未签名。启动时默认向 GitHub 检查正式版更新，可在工具管理中关闭。有新版时左下角显示绿点，点击「有新版本 → 下载更新」选择保存位置。校验完成后退出客户端，运行安装包，选择原安装目录。
 
-[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.0-beta.5) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.0-beta.5/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.0-beta.5/Kexuerenju-Source-Beta5.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
+[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.0) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.0/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.0.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
 
 > 本工具与游戏及模拟器厂商无隶属关系。自动 Ban 默认关闭，开启后会移动鼠标并点击前台窗口，可能影响账号安全。请先核对游戏规则。需要接手时按 **F8** 全局停止。
 
-![科学忍具 Beta 5 首页](images/home.png)
+![科学忍具首页](images/home.png)
 
 ## 第一次使用
 
@@ -40,13 +37,13 @@
 
 - 两个飞段条目共用同一头像，暂不支持自动点选。
 - 2 至 4 位使用内置计数识别。超影 5 位需要 Tesseract OCR 和英文语言包辅助识别，发行包未附带这两个组件。
-- 按键提示、相似头像和画面遮挡可能导致误判。无法保证 13 秒内完成，请留意实际选择。
+- 按键提示、相似头像和画面遮挡可能导致误判。**自动 Ban 仍可能漏 Ban，请在倒计时结束前核对，必要时手动补选。**
 
 ## 本地数据与反馈
 
 默认不录像、不保存诊断截图。设置、预选、头像缓存、日志和对局文字报告保存在程序目录。手动采集或保存的画面可能包含个人信息。
 
-打开「偏好设置 → 搜索入口与数据管理」可管理本版搜索入口、日志、对局记录和手动录像。安装版可在 Windows「已安装的应用」里卸载，卸载后保留个人数据。便携版请先移除手动添加的搜索入口，再退出并删除解压目录。
+打开「偏好设置 → 搜索入口与数据管理」可管理本版搜索入口、日志、对局记录和手动录像。安装版可在 Windows「已安装的应用」里卸载，卸载后保留个人数据。
 
 <details>
 <summary>查看偏好设置与版本记录</summary>
@@ -71,7 +68,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -B run.py
 ```
 
-打包需要 .NET Framework 4.x 编译器和 Inno Setup 6.7.3。在干净源码目录运行 `py -3.13 -B build.py "ISCC.exe的完整路径"`。可追加第二个参数指定本地 Python 3.13.13 Windows x64 嵌入包，未指定时从 python.org 下载并校验。输出位于 out。已初始化的便携版用 `runtime\python.exe -B test_release.py` 离线测试。用 `科学忍具.exe --check-startup` 验证启动，生成 check.json 和窗口预览，不操作游戏。
+打包需要 .NET Framework 4.x 编译器和 Inno Setup 6.7.3。在干净源码目录运行 `py -3.13 -B build.py "ISCC.exe的完整路径"`。可追加第二个参数指定本地 Python 3.13.13 Windows x64 嵌入包，未指定时从 python.org 下载并校验。输出位于 out。已初始化的安装版用 `runtime\python.exe -B test_release.py` 离线测试。用 `科学忍具.exe --check-startup` 验证启动，生成 check.json 和窗口预览，不操作游戏。
 
 ## 第三方组件
 

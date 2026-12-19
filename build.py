@@ -36,15 +36,7 @@ csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([str(csc),'/nologo','/target:winexe','/platform:x64','/codepage:65001',
                 '/win32icon:prototype/ninju.ico','/out:'+str(target/'科学忍具.exe'),'Launcher.cs'],check=True)
 subprocess.run([sys.argv[1] if len(sys.argv)>1 else 'ISCC.exe','/Q','setup.iss'],check=True)
-portable = out/'Kexuerenju-Portable-Beta5-x64.zip'
-with zipfile.ZipFile(portable,'w',compression=8) as archive:
-    for path in sorted(target.rglob('*')):
-        if path.is_file():
-            archive.write(path, path.relative_to(target.parent))
-with zipfile.ZipFile(portable) as archive:
-    if archive.testzip():
-        raise ValueError('Invalid archive')
 with (out/'SHA256SUMS.txt').open('w',encoding='ascii',newline='\n') as sums:
-    for path in [portable,out/'Kexuerenju-Setup-Beta5-x64.exe']:
+    for path in [out/'Kexuerenju-Setup-x64.exe']:
         sums.write(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.name+'\n')
 

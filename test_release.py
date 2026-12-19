@@ -65,6 +65,46 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(engine.confirmed)
 
 
+class UpdateTests(unittest.TestCase):
+    def test_official_only(self):
+        from src import updates as u
+        repo = u.REPOSITORY
+        tag = "v1.1.0"
+        asset = dict(name=u.PACKAGE, digest="sha256:"+"a"*64, size=500,
+                     browser_download_url=f"https://github.com/{repo}/releases/download/{tag}/{u.PACKAGE}")
+        info = dict(tag_name=tag, assets=[asset])
+        self.assertEqual(u.release(info,repo)["tag"],tag)
+        for change in (dict(draft=True),dict(prerelease=True),dict(tag_name="v1.0.0"),dict(tag_name="v2.0.0-beta.1")):
+            self.assertIsNone(u.release(dict(info,**change),repo))
+        for change in (dict(digest=""),dict(browser_download_url="https://example.org/"),dict(size=-1)):
+            with self.assertRaises(ValueError):
+                u.release(dict(info,assets=[dict(asset,**change)]),repo)
+
+    def test_download(self):
+        import io, hashlib, threading
+        from unittest.mock import patch
+        from src import updates as u
+        content = b"sample"*30000
+        info = dict(tag="v1.1.0",url="https://example.org/",size=len(content),
+                    digest=hashlib.sha256(content).hexdigest())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cancel = threading.Event()
+            with patch.object(u.urllib.request,"urlopen",return_value=io.BytesIO(content)):
+                with self.assertRaises(u.CancelledError):
+                    u.download(info,root,cancel,lambda n,t:cancel.set())
+            self.assertFalse(list(root.iterdir()))
+            cancel.clear()
+            with patch.object(u.urllib.request,"urlopen",return_value=io.BytesIO(content[::-1])):
+                with self.assertRaises(ValueError):
+                    u.download(info,root,cancel,lambda n,t:None)
+            self.assertFalse(list(root.iterdir()))
+            progress=[]
+            with patch.object(u.urllib.request,"urlopen",return_value=io.BytesIO(content)):
+                result=u.download(info,root,cancel,lambda n,t:progress.append(n/t))
+            self.assertEqual(result.read_bytes(),content)
+            self.assertTrue(0<progress[0]<progress[-1]==1)
+
 if __name__=="__main__":
     unittest.main()
 

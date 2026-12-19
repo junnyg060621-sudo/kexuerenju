@@ -6,8 +6,8 @@ from win32com.client import Dispatch
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = "科学忍具.exe"
-VERSION = "1.0.0-beta.5"
-REPOSITORY = ""  # Only set to a verified owner/repository at build time.
+VERSION = "1.0.0"
+REPOSITORY = "junnyg060621-sudo/kexuerenju"  # Only set to a verified owner/repository at build time.
 OPTIONS = "更新设置.json"
 
 
@@ -16,7 +16,7 @@ def link_for(root=ROOT, folder=None, desktop=False):
     folder = Path(folder or shell.SpecialFolders("Desktop" if desktop else "Programs"))
     exe = (root / EXE).resolve()
     free = None
-    for name in ("科学忍具", "科学忍具 (Beta5)", "科学忍具 (便携版)", "科学忍具 (Beta3)"):
+    for name in ("科学忍具", "科学忍具 (正式版)"):
         path = folder / (name + ".lnk")
         if not path.exists():
             if free is None:

@@ -73,6 +73,8 @@ class Bridge(QObject):
     status = pyqtSignal(str)
     roster = pyqtSignal(str)
     reports = pyqtSignal(str)
+    transfer = pyqtSignal(str)
+    updateStatus = pyqtSignal(str)
     message = pyqtSignal(str)
 
     def __init__(self, parent, catalog, runtime, hotkey, overlays, enabled, checking):
@@ -127,7 +129,7 @@ class Bridge(QObject):
     @pyqtSlot(result=str)
     def load(self):
         from src.maintenance import VERSION, REPOSITORY
-        return json.dumps(dict(logo=base64.b64encode((UI/"logo.png").read_bytes()).decode(), version=VERSION, onlineUpdates=bool(REPOSITORY), ninjas=self.entries(), prefs=self.prefs, history=history(self.catalog)),
+        return json.dumps(dict(logo=base64.b64encode((UI/"logo.png").read_bytes()).decode(), version=VERSION, availableUpdate=self.options.tag(), ninjas=self.entries(), prefs=self.prefs, history=history(self.catalog)),
                           ensure_ascii=False)
 
     def blocked(self, s):
@@ -148,6 +150,10 @@ class Bridge(QObject):
                 self.previous = None
             elif action == "manage":
                 return self.options.open()
+            elif action == "cancelUpdate":
+                self.options.cancel_download()
+            elif action == "downloadUpdate":
+                self.options.download()
             elif action == "updates":
                 if not self.checking:
                     self.options.check()
@@ -257,7 +263,7 @@ class Bridge(QObject):
 class BetaWindow(QMainWindow):
     def __init__(self, catalog, runtime, hotkey, overlays, enabled, checking=False):
         super().__init__()
-        self.setWindowTitle("科学忍具 · v1.0 Beta5")
+        self.setWindowTitle("科学忍具 · v1.0.0")
         self.setWindowIcon(QIcon(str(UI / "ninju.ico")))
         self.setMinimumSize(900, 580)
         screen = self.screen().availableGeometry()
