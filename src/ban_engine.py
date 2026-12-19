@@ -40,8 +40,8 @@ class Action:
 
 class BanEngine:
     def __init__(self, targets, count, base_order):
-        if len(targets) != count or len(set(targets)) != count or not 2 <= count <= 5:
-            raise ValueError("本局目标数量必须与实际 Ban 名额一致")
+        if not 1 <= len(targets) <= count or len(set(targets)) != len(targets) or not 2 <= count <= 5:
+            raise ValueError("本局目标不能为空、重复或超过实际名额")
         self.priority = list(targets)
         self.targets = set(targets)
         self.count = count
@@ -49,6 +49,8 @@ class BanEngine:
         self.order = list(base_order)
         self.status = "等待下一次 Ban 阶段"
         self.selected = set()
+        self.retained = set()
+        self.anchor_ids = {}
         self.pinned = []
         self.pending = None
         self.pending_at = 0.0
@@ -77,7 +79,10 @@ class BanEngine:
         self.pending = None
 
     def _key(self, tile):
-        return tile.previous or tile.identity
+        return self.anchor_ids.get(tile.previous, tile.previous or tile.identity)
+
+    def full_match(self):
+        return self.initialized and len(self.selected) == self.count and self.targets <= self.selected
 
     def _issue(self, action, now):
         self.pending = action
@@ -146,7 +151,7 @@ class BanEngine:
         if not observation.phase:
             self.saw_outside = True
             if self.started_at is not None:
-                success = self.selected == self.targets and self.initialized
+                success = self.full_match()
                 # 阶段结束可能来自自然超时，不能据此声称确认按钮点击成功。
                 self.confirmed = False
                 self.stop("已完成选择，Ban 阶段已结束" if success else "Ban 阶段已结束，未全部完成")
@@ -167,7 +172,7 @@ class BanEngine:
             # 显示整数可能向上或向下取整，动作窗口只收紧、不延长。
             self.deadline = min(self.deadline, observation.timestamp + observation.remaining)
         if now >= self.deadline or observation.remaining == 0:
-            self.stop("倒计时结束：已选满目标" if self.selected == self.targets else "倒计时结束，未全部完成")
+            self.stop("倒计时结束：已选满目标" if self.full_match() else "倒计时结束，未全部完成")
             self.record(now, "timeout", selected=sorted(self.selected))
             return None
         if observation.remaining is None or not observation.stable:
@@ -193,6 +198,11 @@ class BanEngine:
                 self.status = "置顶头像识别不完整"
                 return None
             self.selected = set(self.pinned)
+            # Freeze the initial identities even when the tracker first saw an obscured face.
+            self.anchor_ids = {t.previous: key for t,key in zip(first,self.pinned) if t.previous}
+            extras = [key for key in self.pinned if key not in self.targets]
+            self.retained = set(extras[:self.count-len(self.targets)])
+            self.record(now, "retained_defaults", identities=sorted(self.retained))
             self.order = effective_order(self.base_order, self.pinned)
             self.initialized = True
             self.record(now, "initial_selection", selected=self.pinned, free_slots=observation.free_slots)
@@ -243,7 +253,7 @@ class BanEngine:
             return None
         # Clear every obsolete selection while the initial pinned row is
         # visible. Never search for or select a new target before this ends.
-        old = self.selected - self.targets
+        old = self.selected - self.targets - self.retained
         if old:
             self.status = f"先取消旧选择 · 剩余 {len(old)} 个，保留目标 {len(self.selected & self.targets)} 个"
             visible_old = [tile for tile in tiles if self._key(tile) in old and tile.selected is True]
@@ -260,9 +270,12 @@ class BanEngine:
             self.scan_side = 0
             self.last_scroll_signature = None
             self.scroll_stalls = 0
-            self.record(now, "old_selection_cleared", preserved_targets=sorted(self.selected))
-        self.status = f"连续选择目标 · {len(self.selected & self.targets)}/{self.count}"
-        if self.selected == self.targets:
+            self.record(now, "old_selection_cleared", preserved_targets=sorted(self.selected & self.targets))
+        self.status = f"连续选择目标 · {len(self.selected & self.targets)}/{len(self.targets)}"
+        if self.targets <= self.selected:
+            if not self.full_match() or observation.free_slots != 0:
+                self.status = f"预选已完成，还剩 {observation.free_slots} 个空位，请手动补选并锁定"
+                return None
             if observation.confirm_ready:
                 return self._issue(Action("confirm"), now)
             self.status = "目标已选满，等待确认按钮"

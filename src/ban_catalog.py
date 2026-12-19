@@ -187,8 +187,8 @@ class BanPlan:
     targets: list[str] = field(default_factory=list)
 
     def validate(self, catalog, require_names=True):
-        if not 2 <= len(self.targets) <= 5:
-            return "请按优先级预选 2 至 5 名忍者；选满 5 名可适应所有 Ban 名额"
+        if not 1 <= len(self.targets) <= 5:
+            return "请按优先级预选 1 至 5 名忍者"
         if len(set(self.targets)) != len(self.targets):
             return "预选名单不能重复"
         if any(identifier not in catalog.by_id for identifier in self.targets):

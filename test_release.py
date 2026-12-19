@@ -65,6 +65,83 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(engine.confirmed)
 
 
+class PartialBanTests(unittest.TestCase):
+    def test_round_count_and_priority(self):
+        from src.ban_runtime import BanRuntime
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Catalog(data_dir=tmp)
+            ids = [e.id for e in catalog.entries if e.name_confirmed][:5]
+            self.assertFalse(BanPlan(ids[:1]).validate(catalog))
+            self.assertTrue(BanPlan([]).validate(catalog))
+            for n in range(2,6):
+                for k in range(6):
+                    worker = BanRuntime(catalog,None,None)
+                    worker.round_saw_outside = True
+                    worker.plan = BanPlan(ids[:k])
+                    for t in (1,2):
+                        obs = Observation(t,True,10,True,(),True,True,0,n)
+                        self.assertEqual(worker._prepare_round(obs,t), t==2 and k>0)
+                    if k:
+                        self.assertEqual(worker.engine.priority,ids[:min(n,k)])
+                    else:
+                        self.assertIsNone(worker.engine)
+
+    def test_partial_and_full_selections(self):
+        for n in range(2,6):
+            for k in range(1,n+1):
+                targets=list("ABCDE")[:k]
+                for initial in range(n+1):
+                    for overlap in range(min(initial,k)+1):
+                        other=["previous-0","G","H","I","J"][:initial-overlap]
+                        pinned=other+targets[:overlap]
+                        cards=pinned+targets[overlap:]+["Z"]
+                        selected=set(pinned)
+                        retained=set(other[:n-k])
+                        engine=BanEngine(targets,n,cards)
+                        engine.saw_outside=True
+                        confirmed=False
+                        removed=[]
+                        for step in range(14):
+                            t=1+step*.2
+                            tiles=tuple(Tile(None if key.startswith("previous-") else key,
+                                             (i*80,40),key in selected,1.,key if key in pinned else None)
+                                        for i,key in enumerate(cards))
+                            obs=Observation(t,True,9,True,tiles,True,not confirmed,n-len(selected),n)
+                            action=engine.step(obs,t)
+                            if not action:
+                                break
+                            if action.kind=="deselect":
+                                self.assertIn(action.identity,set(other)-retained)
+                                selected.remove(action.identity)
+                                removed.append(action.identity)
+                            elif action.kind=="select":
+                                self.assertIn(action.identity,targets)
+                                self.assertNotIn(action.identity,selected)
+                                self.assertLess(len(selected),n)
+                                selected.add(action.identity)
+                            else:
+                                self.assertEqual(action.kind,"confirm")
+                                self.assertEqual(len(selected),n)
+                                self.assertTrue(set(targets)<=selected)
+                                confirmed=True
+                        self.assertEqual(selected,set(targets)|retained)
+                        self.assertEqual(len(removed),max(0,k-overlap-(n-initial)))
+                        self.assertEqual(engine.confirmed,len(selected)==n)
+                        if len(selected)<n:
+                            self.assertIn("手动",engine.status)
+
+    def test_missing_target_never_locks(self):
+        engine=BanEngine(["X"],3,["A","B","C","X"])
+        engine.saw_outside=True
+        for t in (1,2,3):
+            tiles=tuple(Tile(k,(80*i,10),i<2 or t==1) for i,k in enumerate("ABC"))
+            action=engine.step(Observation(t,True,10,True,tiles,True,True,int(t>1),3),t)
+            self.assertEqual(action.kind,"deselect" if t==1 else "scroll")
+        self.assertEqual(engine.selected,{"A","B"})
+        self.assertIsNone(engine.step(Observation(4,True,0,True,tiles,True,True,1,3),4))
+        self.assertFalse(engine.confirmed)
+
+
 class UpdateTests(unittest.TestCase):
     def test_official_only(self):
         from src import updates as u

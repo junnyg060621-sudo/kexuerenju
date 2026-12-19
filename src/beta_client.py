@@ -52,10 +52,13 @@ def history(catalog):
         try:
             r = json.loads(path.read_bytes())
             targets = r["targets"]
-            if not 2 <= len(targets) <= 5 or not set(targets) <= catalog.by_id.keys():
+            if not 1 <= len(targets) <= 5 or not set(targets) <= catalog.by_id.keys():
+                continue
+            count = r.get("actual_count") or max(2, len(targets))
+            if type(count) is not int or not max(2,len(targets)) <= count <= 5:
                 continue
             stamp = datetime.strptime(path.stem[4:19], "%Y%m%d_%H%M%S")
-            result.append(dict(time=stamp.strftime("%m-%d  %H:%M:%S"), targets=targets,
+            result.append(dict(time=stamp.strftime("%m-%d  %H:%M:%S"), targets=targets, count=count,
                                selected=[i for i in targets if i in (r["final_selection"] or [])],
                                confirmed=r["confirmation_feedback"] is True,
                                duration=round(max((float(e["time"]) for e in r["events"]), default=0), 1)))
@@ -251,7 +254,7 @@ class Bridge(QObject):
             self.reports.emit(json.dumps(history(self.catalog)))
         f = self.runtime.latest
         state = dict(active=s["active"] or self.pending, recording=s["recording"], sync=bool(self.task),
-                     status=s["status"], count=s["actual_count"], selected=s["selected"],
+                     status=s["status"], count=s["actual_count"], goal=len(s["effective_targets"]), selected=s["selected"],
                      deferred=s.get("plan_deferred", False),
                      error=self.blocked(s), connected=f is not None and time.monotonic()-f.timestamp < 1,
                      capture=s.get("capture_result",""))
@@ -263,7 +266,7 @@ class Bridge(QObject):
 class BetaWindow(QMainWindow):
     def __init__(self, catalog, runtime, hotkey, overlays, enabled, checking=False):
         super().__init__()
-        self.setWindowTitle("科学忍具 · v1.0.0")
+        self.setWindowTitle("科学忍具 · v1.0.1")
         self.setWindowIcon(QIcon(str(UI / "ninju.ico")))
         self.setMinimumSize(900, 580)
         screen = self.screen().availableGeometry()

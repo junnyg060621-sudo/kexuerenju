@@ -285,10 +285,11 @@ class BanRuntime(threading.Thread):
             self.update(last_report=str(path))
             return
         atomic_json(path, {"priority": list(self.plan.targets), "actual_count": self.engine.count,
+                          "retained_defaults": sorted(self.engine.retained),
                           "targets": self.engine.priority, "final_selection": sorted(self.engine.selected),
                           "strategy": "clear_old_then_visible_first",
                           "old_selection_cleanup_verified": self.engine.cleanup_finished,
-                          "all_targets_observed_selected": self.engine.selected == self.engine.targets,
+                          "all_targets_observed_selected": self.engine.targets <= self.engine.selected,
                           "confirmation_feedback": self.engine.confirmed, "status": self.engine.status,
                           "trial_video": str(self.trial_path) if self.trial_path else None,
                           "diagnostic_session": str(self.diagnostics.session) if self.diagnostics.session else None,
@@ -307,7 +308,7 @@ class BanRuntime(threading.Thread):
             if self.cancel.is_set():
                 return
             # Never fall back to a previous valid roster during incomplete edits.
-            if len(value.targets) >= 2 and value.validate(self.catalog):
+            if value.validate(self.catalog):
                 value = BanPlan()
             if self.round_started is None:
                 self.plan = value
@@ -513,8 +514,8 @@ class BanRuntime(threading.Thread):
             self.update(status=f"正在核实本局 {total} 个 Ban 位，尚未操作")
             return False
         self.update(actual_count=total)
-        if len(self.plan.targets) < total:
-            self.update(status=f"本局 {total} 个 Ban 位，预选只有 {len(self.plan.targets)} 个，本局不操作",
+        if not self.plan.targets:
+            self.update(status="预选名单为空，本局不操作",
                         effective_targets=[])
             return False
         targets = self.plan.targets[:total]
