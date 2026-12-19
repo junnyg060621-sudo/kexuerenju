@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 import cv2
 import numpy as np
+from src.ban_counter_ocr import looks_like_five
 from src.features import model, projection, similarity
 
 
@@ -25,8 +26,6 @@ def segments(image):
     return result
 
 
-
-
 @dataclass(frozen=True)
 class CounterReading:
     free: int | None = None
@@ -41,7 +40,6 @@ class FractionCounter:
         self.denominators = {int(k): list(v) for k,v in data['denominators'].items()}
         self.slashes = data['slashes']
         self.totals = frozenset((2, 3, 4, 5))
-        self.pending_five = None
 
     def _parts(self, image):
         pieces = segments(image)
@@ -68,30 +66,27 @@ class FractionCounter:
         return sorted(((max(similarity(glyph, sample) for sample in samples), value)
                        for value, samples in references.items()), reverse=True)
 
-    def read(self, image, allow_learning=True):
+    def read(self, image, stable=True):
         pieces = self._parts(image)
         if len(pieces) != 3:
             return CounterReading()
         slash_score = max(similarity(pieces[1][1], reference) for reference in self.slashes)
         denominator = self._rank(pieces[2][1], self.denominators)
-        margin = denominator[0][0]-denominator[1][0]
-        if (5 not in self.denominators and allow_learning and
-                (denominator[0][0] < .88 or margin < .08)):
-            from src.ban_counter_ocr import read_digit
-            glyph = pieces[2][1]
-            if read_digit(pieces[2][2]) == 5:
-                if self.pending_five is not None and similarity(glyph, self.pending_five) >= .94:
-                    self.denominators[5] = [glyph.copy()]
-                    self.digits[5] = [glyph.copy()]
-                    denominator = self._rank(glyph, self.denominators)
-                else:
-                    self.pending_five = glyph.copy()
-            else:
-                self.pending_five = None
         numerator = self._rank(pieces[0][1], self.digits)
-        score = min(slash_score, numerator[0][0], denominator[0][0])
-        denominator_margin = denominator[0][0]-denominator[1][0] if len(denominator) > 1 else 1
-        if (score < .88 or numerator[0][0]-numerator[1][0] < .08 or denominator_margin < .08 or
-                numerator[0][1] > denominator[0][1]):
+        # Never store a learned reference from an uncertain frame. Runtime
+        # independently requires two matching counts before authorizing input.
+        def classify(piece, ranked):
+            score, digit = ranked[0]
+            known = score >= .88 and score-ranked[1][0] >= .08
+            if looks_like_five(piece[2]):
+                if known or not stable:
+                    return None, 0.
+                return 5, .88  # Lower bound for a shape-only match, not a probability.
+            return (digit, score) if known else (None, score)
+
+        total, dscore = classify(pieces[2], denominator)
+        free, nscore = classify(pieces[0], numerator)
+        score = min(slash_score, nscore, dscore)
+        if total is None or free is None or free > total:
             return CounterReading(score=score)
-        return CounterReading(numerator[0][1], denominator[0][1], score)
+        return CounterReading(free, total, score)

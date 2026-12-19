@@ -142,6 +142,20 @@ class PartialBanTests(unittest.TestCase):
         self.assertFalse(engine.confirmed)
 
 
+class FiveCounterTests(unittest.TestCase):
+    def test_five_shape(self):
+        from src.ban_counter_ocr import looks_like_five
+        from PIL import ImageFont
+        for font in ["arialbd.ttf","segoeui.ttf","msyhbd.ttc"]:
+            face = ImageFont.truetype(font,80)
+            for d in "0123456789":
+                glyph = face.getmask(d,mode="L")
+                arr = np.asarray(glyph,np.uint8).reshape(glyph.size[::-1])
+                x,y,w,h = cv2.boundingRect(arr)
+                normalized = cv2.resize(arr[y:y+h,x:x+w],(24,40))
+                self.assertEqual(bool(looks_like_five(normalized)),d=="5",(font,d))
+
+
 class UpdateTests(unittest.TestCase):
     def test_official_only(self):
         from src import updates as u

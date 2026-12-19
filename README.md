@@ -1,17 +1,17 @@
 <p align="center"><img src="images/icon.png" width="84" alt="科学忍具图标"></p>
 <h1 align="center">科学忍具</h1>
 <p align="center">替身倒计时 · 秘卷提示 · 赛前忍者预选</p>
-<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.1 正式版</p>
+<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.2 正式版</p>
 
 科学忍具是《火影忍者》手游的非官方桌面工具。可以只开计时和秘卷提示，也可以在匹配前按优先级排好想禁用的忍者。
 
-## 下载 v1.0.1
+## 下载 v1.0.2
 
-[下载 Windows x64 安装版](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.1/Kexuerenju-Setup-x64.exe)
+[下载 Windows x64 安装版](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.2/Kexuerenju-Setup-x64.exe)
 
 运行安装程序，选择安装目录，完成后在 Windows 搜索「科学忍具」。无需另装 Python。首次启动需联网下载约 **224 MB** 的依赖，请预留 **1.5 GB** 空间。首次下载和版本更新均显示进度，可取消下载。重新启动时会复用已校验的依赖。安装包未签名。启动时默认向 GitHub 检查正式版更新，可在工具管理中关闭。有新版时左下角显示绿点，点击「有新版本 → 下载更新」选择保存位置。校验完成后退出客户端，运行安装包，选择原安装目录。
 
-[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.1) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.1/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.1.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
+[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.2) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.2/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.2.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
 
 > 本工具与游戏及模拟器厂商无隶属关系。自动 Ban 默认关闭，开启后会移动鼠标并点击前台窗口，可能影响账号安全。请先核对游戏规则。需要接手时按 **F8** 全局停止。
 
@@ -36,7 +36,7 @@
 例如预选 5 人、当局有 3 个名额时，只取前 3 人。预选 2 人、本局有 3 个名额时，优先禁用这 2 人，另 1 位按置顶顺序保留游戏原选。已选中的目标不会重复点击。若原选不足且仍有空位，请手动补选并锁定。空名单不操作。切出 MuMu 会暂停操作，切回后重新核对，游戏倒计时仍在继续。
 
 - 两个飞段条目共用同一头像，暂不支持自动点选。
-- 2 至 4 位使用内置计数识别。超影 5 位需要 Tesseract OCR 和英文语言包辅助识别，发行包未附带这两个组件。
+- 2 至 5 位均使用内置计数识别，无需另装 Tesseract OCR 或英文语言包。超影 5 位仅通过合成画面测试，尚未实机验证。请留意游戏实际名额，必要时按 F8 手动接管。
 - 按键提示、相似头像和画面遮挡可能导致误判。**自动 Ban 仍可能漏 Ban，请在倒计时结束前核对，必要时手动补选。**
 
 ## 本地数据与反馈

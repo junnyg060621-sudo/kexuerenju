@@ -293,7 +293,7 @@ class BanVision:
         remaining, timer_score, partial = countdown(timer_crop)
         total_slots = None
         counter_crop = crop(image, data["counter_reader"]["rect"])
-        reading = self.profile.templates["fraction_counter"].read(counter_crop, allow_learning=stable)
+        reading = self.profile.templates["fraction_counter"].read(counter_crop, stable=stable)
         free_slots, total_slots, counter_score = reading.free, reading.total, reading.score
         actual_count = total_slots or self.count
         portraits, recognized = [], []
