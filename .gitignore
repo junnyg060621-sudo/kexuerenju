@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+stage/
+out/
+runtime/
+.downloads/
+ban_data/
+config.json
+更新设置.json
+*.log*
+*.zip
+*.exe
+check.json
+check.png
