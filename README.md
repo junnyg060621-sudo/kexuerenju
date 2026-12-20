@@ -76,4 +76,3 @@ py -3.13 -m venv .venv
 
 - CPython 3.13.13 嵌入版来自 python.org，适用许可见 runtime/LICENSE.txt。Inno Setup 简体中文翻译来自 jrsoftware/issrc 的 is-6_7_3 版本。
 - 使用 PyQt6 与 PyQt6-WebEngine 社区版（GPLv3）、Qt 及 Qt WebEngine、NumPy、OpenCV Headless、Pillow、pywin32、mss 等。依赖由用户首次运行时从 PyPI 下载，固定地址和 SHA-256 见 wheels.json。许可与声明见 runtime/Lib/site-packages 下对应组件和 dist-info 目录。
-- 曾参考 K0NGCH4NG/Naruto_Mobile_Game_Tool 的使用场景。本项目不授予该项目或第三方素材的再分发权。请勿将自己的安装目录或缓存作为公开安装包。
