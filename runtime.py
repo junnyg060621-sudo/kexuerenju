@@ -118,6 +118,7 @@ def cleanup(runtime):
                 pass
         record.unlink()
     (runtime/"ready-5").unlink(missing_ok=True)
+    (runtime/"ready-6").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
@@ -131,7 +132,7 @@ if __name__ == "__main__":
         folder = ROOT/".downloads"
         install(folder, runtime)
         subprocess.run([sys.executable,"-B","run.py","--probe"],cwd=ROOT,check=True)
-        (runtime/"ready-5").write_text("5", encoding="ascii")
+        (runtime/"ready-6").write_text("6", encoding="ascii")
         for item in json.loads((ROOT/"wheels.json").read_bytes()):
             (folder/item["url"].rsplit("/",1)[-1]).unlink(missing_ok=True)
         try:

@@ -58,5 +58,10 @@
     "url": "https://files.pythonhosted.org/packages/c7/50/b0efb8bb66210da67a53ab95fd7a98826a97ee21f1d22949863e6d588b22/pywin32-308-cp313-cp313-win_amd64.whl",
     "sha256": "fd380990e792eaf6827fcb7e187b2b4b1cede0585e3d0c9e84201ec27b9905e4",
     "size": 6542056
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/89/d7/2cf4d426d823e0931dd8830ed0751570997fba92d2596b25c22bd842b1da/pyaudiowpatch-0.2.12.9-cp313-cp313-win_amd64.whl",
+    "sha256": "aaa847f5f76e11b42242b51293d872f811ab8925146c34ca79f21c9b18bda551",
+    "size": 100127
   }
 ]

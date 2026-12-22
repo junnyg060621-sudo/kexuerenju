@@ -79,7 +79,7 @@ class Launcher {
             bool first;
             using(var guard = new Mutex(true, @"Local\KexueRenju-" + Root.ToLowerInvariant().GetHashCode(), out first)){
                 if (!first) return 2;
-                if(!File.Exists(Path.Combine(Root, @"runtime\ready-5"))){
+                if(!File.Exists(Path.Combine(Root, @"runtime\ready-6"))){
                     if (MessageBox.Show("首次启动需从 Python 官方软件仓库下载约 224 MB 依赖，安装在程序目录内。完成后可离线使用计时。是否继续？",
                         "科学忍具 · 初始化",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK) return 1;
                     int init=Initialize();

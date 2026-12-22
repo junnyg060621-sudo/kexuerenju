@@ -1,8 +1,8 @@
 [Setup]
 AppId={{905B50CC-9939-419B-B2CD-6902E62445D5}
 AppName=科学忍具
-AppVersion=1.0.3
-AppVerName=科学忍具 1.0.3
+AppVersion=1.0.4
+AppVerName=科学忍具 1.0.4
 DefaultDirName={localappdata}\Programs\科学忍具
 DisableDirPage=no
 DisableWelcomePage=no
@@ -15,7 +15,7 @@ Compression=zip/1
 WizardStyle=modern
 SetupIconFile=prototype\ninju.ico
 UninstallDisplayIcon={app}\科学忍具.exe
-UninstallDisplayName=科学忍具 1.0.3
+UninstallDisplayName=科学忍具 1.0.4
 RestartApplications=no
 [Languages]
 Name: "zh"; MessagesFile: "ChineseSimplified.isl"
@@ -54,7 +54,8 @@ begin
   Result := True;
   if (CurPageID = wpSelectDir) and DirExists(ExpandConstant('{app}')) and
      (HasFiles(ExpandConstant('{app}'))) and
-     (not FileExists(ExpandConstant('{app}\runtime\ready-5'))) then begin
+     (not FileExists(ExpandConstant('{app}\runtime\ready-5'))) and
+     (not FileExists(ExpandConstant('{app}\runtime\ready-6'))) then begin
      MsgBox('请为开源版选择新目录，避免覆盖原有版本。', mbError, MB_OK);
      Result := False;
   end;

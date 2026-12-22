@@ -10,6 +10,8 @@ import numpy as np
 
 from src.capture import Frame
 from src.chakra import RowTracker
+from src.special_hud import BattleRules
+from src.substitution_audio import OutputAudio
 from src.config import ChakraSlot
 from src.ocr import ocr_available, read_name, match_energy_bar_char
 from src.vision import AdaptiveBeanDetector, BeanObservation, normalize_frame
@@ -99,24 +101,54 @@ class TargetState:
         self._lock = threading.Lock()
         self._cd_end_time: float = 0
         self._beep_played: bool = True
+        self._estimated = False
+        self._ready = False
+        self._started = 0.
+        self._duration = 15.
 
-    def trigger(self, observed_at: float | None = None, *, beans_spent: int | None = None) -> bool:
+    def clear(self):
+        with self._lock:
+            self._cd_end_time = self._started = 0.
+            self._ready = self._estimated = False
+            self._beep_played = True
+
+    def set_ready(self, ready):
+        with self._lock:
+            self._ready = ready
+
+    def confirm(self, at):
+        with self._lock:
+            if self._estimated and at >= self._started and at + self._duration > time.monotonic():
+                self._started = at
+                self._cd_end_time = at + self._duration
+                self._estimated = self._beep_played = False
+                return True
+            return False
+
+    def display(self):
+        with self._lock:
+            left = 0 if self._ready else max(0, math.ceil(self._cd_end_time-time.monotonic()))
+            return left, self._estimated and left > 0, self._ready
+
+    def trigger(self, observed_at: float | None = None, *, beans_spent: int | None = None,
+                estimated=False, special=False, reduced=False) -> bool:
         now = time.monotonic()
         observed_at = now if observed_at is None else observed_at
         with self._lock:
-            # 只给多帧确认的单豆下降留出采样误差，仍从首次观察时刻计满 15 秒。
+            # 单豆下降保留采样误差。秘卷修正只应用于识别到它的一侧。
             tolerance = 0.1 if beans_spent == 1 else 0.0
-            if observed_at < self._cd_end_time - tolerance or observed_at + 15 <= now:
+            duration = (10 if special else 15) * (.9 if reduced else 1.)
+            if (not special and observed_at < self._cd_end_time - tolerance) or observed_at + duration <= now:
                 return False
-            self._cd_end_time = observed_at + 15
-            self._beep_played = False
+            self._started = observed_at
+            self._duration = duration
+            self._cd_end_time = observed_at + duration
+            self._estimated = self._beep_played = estimated
+            self._ready = False
             return True
 
     def get_remaining(self) -> int:
-        with self._lock:
-            if self._cd_end_time == 0:
-                return 0
-            return max(0, math.ceil(self._cd_end_time - time.monotonic()))
+        return self.display()[0]
 
     def check_beep(self) -> bool:
         """返回 True 表示应该播放提示音"""
@@ -260,6 +292,7 @@ def detector_loop(
     ocr_region_right: dict | None = None,
     confirmation_ms: int = 150,
     scroll_tracker=None,
+    audio=None,
 ) -> None:
     """检测循环，运行在独立线程中"""
     # 旧配置里的两个帧数字段保留兼容；这一版用 confirmation_ms 确认。
@@ -284,6 +317,7 @@ def detector_loop(
     unknown_since = {"left": None, "right": None}
     vision_known = {"left": None, "right": None}
     rows = (RowTracker("left", left_slot), RowTracker("right", right_slot))
+    rules = BattleRules(left_state, right_state, audio if audio is not None else OutputAudio(stop_event))
     last_action = {"left": "warming", "right": "warming"}
 
     def reset_detectors(reason: str, reset_names=False) -> None:
@@ -312,11 +346,12 @@ def detector_loop(
             last_action[detector.side] = f"up {change.previous}->{change.current}"
             logger.info("[%s] 豆数增加 %s->%s%s", detector.side, change.previous, change.current, detail)
         else:
-            accepted = state.trigger(change.observed_at, beans_spent=change.previous - change.current)
+            accepted = rules.drop(detector.side, change.observed_at, change.previous - change.current)
             last_action[detector.side] = f"{'CD' if accepted else 'blocked'} {change.previous}->{change.current}"
             logger.info(
                 "[%s] %s %s->%s confirmation_ms=%.0f remaining=%s%s",
-                detector.side, "启动CD" if accepted else "拦截CD内重复下降",
+                detector.side, "启动CD" if accepted else (
+                    "忽略奥义" if change.previous - change.current >= 4 else "拦截CD内重复下降"),
                 change.previous, change.current,
                 (timestamp - change.observed_at) * 1000, state.get_remaining(), detail,
             )
@@ -389,9 +424,12 @@ def detector_loop(
             if scroll_tracker is not None:
                 try:
                     scroll_tracker.observe(frame)
+                    if hasattr(scroll_tracker, "snapshot"):
+                        rules.scrolls(scroll_tracker)
                     visible = scroll_tracker.loading_visible is True
                     if visible and not loading:
                         reset_detectors("加载页")
+                        rules.clear()
                         transition_frames = 0
                     loading = visible
                 except Exception:
@@ -404,7 +442,14 @@ def detector_loop(
                 transition_frames = 0
                 continue
 
-            left_observation, right_observation = (row.observe(frame) for row in rows)
+            left_observation, right_observation = (
+                (None if loading else rules.observe(frame, detector)) or row.observe(frame)
+                for detector, row in zip((left_detector, right_detector), rows)
+            )
+            if rules.dimmed_at == frame.timestamp:
+                left_detector.mark_unknown(frame.timestamp)
+                right_detector.mark_unknown(frame.timestamp)
+                continue
             # 确认实际豆槽后不再依赖姓名 OCR 的高度。旧采样回退时仍隔离高度变化。
             layout = (frame.image.shape[:2], left_y_offset if left_observation is None else 0,
                       right_y_offset if right_observation is None else 0)
@@ -463,6 +508,7 @@ def detector_loop(
                         else:
                             apply_observation(detector, state, observation, frame.timestamp)
 
+            rules.resolve(frame.timestamp)
             if debug_mode:
                 print(
                     f"[{time.time():.1f}] L:{left_count} R:{right_count} "

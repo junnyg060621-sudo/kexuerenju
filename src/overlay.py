@@ -202,16 +202,22 @@ class OverlayWindow(QWidget):
         if self._hint_active or self._last_window_rect is None:
             return
 
-        remaining = self.state.get_remaining()
+        if hasattr(self.state, "display"):
+            remaining, estimated, ready = self.state.display()
+        else:
+            remaining, estimated, ready = self.state.get_remaining(), False, False
 
-        if self.show_timer and remaining <= 3 and self._last_remaining > 3:
+        if self.show_timer and not estimated and 0 < remaining <= 3 < self._last_remaining:
             play_beep()
 
-        color = "#ff4444" if 0 < remaining <= 3 else self.text_color
-        key = (remaining, color)
+        color = "#00ff00" if ready else ("#ff4444" if 0 < remaining <= 3 else self.text_color)
+        key = (remaining, color, estimated)
         if key != self._display_key:
             self._label.setStyleSheet(f"color: {color}; background: transparent;")
-            self._label.setText(str(remaining))
+            font = self._label.font()
+            font.setStretch(78 if estimated else 100)
+            self._label.setFont(font)
+            self._label.setText(str(remaining) + ("?" if estimated else ""))
             self._display_key = key
             self.update()
         if not self.isVisible():

@@ -25,7 +25,7 @@ with zipfile.ZipFile(runtime) as package:
 (target/'runtime/python313._pth').write_text('python313.zip\n.\n..\n', encoding='ascii')
 files = [Path(s) for s in ['LICENSE','README.md','run.py','runtime.py','requirements.txt',
                          'wheels.json','Launcher.cs','build.py','setup.iss','ChineseSimplified.isl',
-                         'src/features.json','src/assets/ban/catalog.json','test_release.py']]
+                         'src/features.json','src/special_features.json','test_special.py','src/assets/ban/catalog.json','test_release.py']]
 files.extend(sorted(Path('src').glob('*.py')))
 files.extend(Path('prototype')/s for s in ('app.js','desktop.js','style.css','layout.html',
                                          'logo.png','ninju.ico','ninju.svg','landscape.svg'))
