@@ -1,4 +1,4 @@
-document.title='科学忍具 · v1.0.4'
+document.title='科学忍具 · v1.0.5'
 $('.version').outerHTML='<button class="version" data-go="6" aria-label="关于科学忍具" title="关于科学忍具与更新记录"><span>关于科学忍具</span><em>1.0</em></button>'
 $('.status').outerHTML='<div id="live" style="min-width:0;text-align:right"><b id="connection"></b><small id="reason" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw"></small></div><button class="primary" id="arm" disabled>正在连接</button>'
 $('.brand svg').outerHTML='<img width="40" height="40" alt="" src="data:image/png;base64,'+data.logo+'">'
@@ -85,7 +85,7 @@ function aboutPage(){
  </div>
  <div class="split">
  <div class="panel"><h2>更新记录</h2>
- <h3>v1.0.4 <small>当前版本</small></h3><p>永恒万花筒佐助新增问号计时，通过本机系统播放音效辅助确认，不保存或上传音频。照美冥满能量显示绿色 0，支持零豆主动替身和受击特殊替身。过滤四豆奥义，按携带方修正仙人模式秘卷冷却。</p><h3>v1.0.3</h3><p>首次打开时提醒记替身功能的适用范围。</p><h3>v1.0.2</h3><p>超影 5 位改用内置识别，无需另装 OCR。仅通过模拟测试，实战请留意名额并及时接管。</p><h3>v1.0.1</h3><p>预选 1 人即可开启自动 Ban。名额有余时保留游戏原选，不再跳过整局。</p><h3>v1.0.0</h3><p>统一使用安装版。启动时检查更新，有新版时左下角显示绿点，点击后可自行下载。</p><h3>Beta 5</h3><p>公开包不含游戏头像和截图。首次使用自动 Ban 请先同步官网头像。识别参数已经调整，请留意误判。</p><h3>Beta 4</h3><p>统一程序、任务栏和安装包图标。新增关于页面，升级时保留个人设置并清理已核实的旧程序文件。</p>
+ <h3>v1.0.5 <small>当前版本</small></h3><p>改用完整离线安装包，首次启动无需下载运行依赖。改进自动 Ban 取消旧选择时的定位与点击节奏，优化漂泊浪客带土的头像识别和远距离翻页。</p><h3>v1.0.4</h3><p>永恒万花筒佐助新增问号计时，通过本机系统播放音效辅助确认，不保存或上传音频。照美冥满能量显示绿色 0，支持零豆主动替身和受击特殊替身。过滤四豆奥义，按携带方修正仙人模式秘卷冷却。</p><h3>v1.0.3</h3><p>首次打开时提醒记替身功能的适用范围。</p><h3>v1.0.2</h3><p>超影 5 位改用内置识别，无需另装 OCR。仅通过模拟测试，实战请留意名额并及时接管。</p><h3>v1.0.1</h3><p>预选 1 人即可开启自动 Ban。名额有余时保留游戏原选，不再跳过整局。</p><h3>v1.0.0</h3><p>统一使用安装版。启动时检查更新，有新版时左下角显示绿点，点击后可自行下载。</p><h3>Beta 5</h3><p>公开包不含游戏头像和截图。首次使用自动 Ban 请先同步官网头像。识别参数已经调整，请留意误判。</p><h3>Beta 4</h3><p>统一程序、任务栏和安装包图标。新增关于页面，升级时保留个人设置并清理已核实的旧程序文件。</p>
  <h3>Beta 3</h3><p>支持 Windows 搜索、安装和卸载。新增本地数据管理，修复首次运行时查克拉采样位置不准的问题。</p>
  <h3>Beta 2</h3><p>按优先级预选忍者，自动读取 Ban 名额。支持替身计时、秘卷提示和官网忍者同步。</p>
  </div>

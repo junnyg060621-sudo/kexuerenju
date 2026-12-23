@@ -1,7 +1,6 @@
 """Install pinned Windows wheels into the launcher's private CPython runtime."""
 import hashlib
 import json
-import os
 from pathlib import Path
 import threading
 import sys
@@ -75,8 +74,6 @@ def install(folder, runtime):
     with ThreadPoolExecutor(4) as pool:
         paths = list(pool.map(lambda w: fetch(w, folder, report), wheels))
     print("INSTALL",flush=True)
-    if os.environ.get("NINJU_PROGRESS") and input() != "OK":
-        raise SystemExit(1)
     for path in paths:
         print("正在安装", path.name, flush=True)
         with zipfile.ZipFile(path) as archive:
@@ -128,15 +125,4 @@ if __name__ == "__main__":
     if "--clean" in sys.argv:
         cleanup(runtime)
     else:
-        import subprocess
-        folder = ROOT/".downloads"
-        install(folder, runtime)
-        subprocess.run([sys.executable,"-B","run.py","--probe"],cwd=ROOT,check=True)
-        (runtime/"ready-6").write_text("6", encoding="ascii")
-        for item in json.loads((ROOT/"wheels.json").read_bytes()):
-            (folder/item["url"].rsplit("/",1)[-1]).unlink(missing_ok=True)
-        try:
-            folder.rmdir()
-        except OSError:
-            pass
-
+        raise SystemExit("运行依赖已随离线安装包提供，请直接启动科学忍具。")

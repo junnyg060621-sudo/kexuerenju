@@ -1,5 +1,6 @@
 """Build from a clean checkout with Python 3.13, .NET Framework and Inno Setup 6."""
 import hashlib
+from runtime import install
 from pathlib import Path
 import shutil
 import subprocess
@@ -32,6 +33,14 @@ files.extend(Path('prototype')/s for s in ('app.js','desktop.js','style.css','la
 for p in files:
     (target/p).parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(p,target/p)
+# Resolve and verify every wheel on the build machine. Never ship the cache.
+cache = Path(sys.argv[3]) if len(sys.argv) > 3 else base / ".downloads"
+if cache.resolve().is_relative_to(target.resolve()):
+    raise ValueError("Wheel cache must be outside the packaged application")
+install(cache, target / "runtime")
+python = target / "runtime/python.exe"
+subprocess.run([python, "-B", "run.py", "--probe"], cwd=target, check=True)
+(target / "runtime/ready-6").write_text("6", encoding="ascii")
 csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([str(csc),'/nologo','/target:winexe','/platform:x64','/codepage:65001',
                 '/win32icon:prototype/ninju.ico','/out:'+str(target/'科学忍具.exe'),'Launcher.cs'],check=True)

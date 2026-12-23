@@ -1,8 +1,8 @@
 [Setup]
 AppId={{905B50CC-9939-419B-B2CD-6902E62445D5}
 AppName=科学忍具
-AppVersion=1.0.4
-AppVerName=科学忍具 1.0.4
+AppVersion=1.0.5
+AppVerName=科学忍具 1.0.5
 DefaultDirName={localappdata}\Programs\科学忍具
 DisableDirPage=no
 DisableWelcomePage=no
@@ -15,15 +15,14 @@ Compression=zip/1
 WizardStyle=modern
 SetupIconFile=prototype\ninju.ico
 UninstallDisplayIcon={app}\科学忍具.exe
-UninstallDisplayName=科学忍具 1.0.4
+UninstallDisplayName=科学忍具 1.0.5
 RestartApplications=no
 [Languages]
 Name: "zh"; MessagesFile: "ChineseSimplified.isl"
 [Tasks]
 Name: "desktop"; Description: "创建桌面快捷方式"; Flags: unchecked
 [Files]
-Source: "stage\科学忍具\runtime\python313._pth"; DestDir: "{app}\runtime"; Flags: onlyifdoesntexist
-Source: "stage\科学忍具\*"; Excludes: "runtime\python313._pth"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "stage\科学忍具\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
 Name: "{userprograms}\科学忍具"; Filename: "{app}\科学忍具.exe"; WorkingDir: "{app}"
 Name: "{userdesktop}\科学忍具"; Filename: "{app}\科学忍具.exe"; WorkingDir: "{app}"; Tasks: desktop

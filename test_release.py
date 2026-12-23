@@ -208,6 +208,92 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(result.read_bytes(),content)
             self.assertTrue(0<progress[0]<progress[-1]==1)
 
+class BanTopTests(unittest.TestCase):
+    def test_keep_last_old_ban_after_three_markers_disappear(self):
+        from src.ban_tracking import TopAnchors
+        from src.ban_vision import score_patch
+        rng = np.random.default_rng(104)
+        cards = list(rng.integers(0, 256, (16, 64, 64, 3), dtype=np.uint8))
+        tracker = TopAnchors()
+        tracker.outside()
+        tracker.enter(1)
+        targets = list("ABCDE")
+        ids = [None]*4 + targets + [None]*7
+        engine = BanEngine(targets, 5, targets)
+        engine.step(Observation(0, False, None, False), 0)
+        for i in range(5):
+            t = 1 + i*.3
+            marks = [i <= j < 4 for j in range(16)]
+            args = (ids, marks, i+1, 5, t, True, score_patch)
+            if i == 3:
+                self.assertFalse(tracker.observe(cards[:8]+cards[8:][::-1], *args))
+                self.assertFalse(tracker.observe(cards, ids, marks, 3, 5, t, True, score_patch))
+                self.assertFalse(tracker.observe(cards, ids, marks, 4, 5, t, False, score_patch))
+            top = tracker.observe(cards, *args)
+            tiles = tuple(Tile(key, (80*(j%8), 80*(j//8)), marks[j],
+                               previous=tracker.keys[j] if top and j < 4 else None)
+                          for j,key in enumerate(ids))
+            action = engine.step(Observation(t,True,10,True,tiles,top,False,i+1,5), t)
+            if i < 4:
+                self.assertEqual((action.kind,action.identity), ("deselect",f"previous-{i}"))
+                cards[i] = rng.integers(0,256,cards[i].shape,dtype=np.uint8)
+            else:
+                self.assertEqual((action.kind,action.identity), ("select","A"))
+        tracker.outside()
+        self.assertFalse(tracker.extra_anchors)
+
+
+class BanTimingTests(unittest.TestCase):
+    def setUp(self):
+        self.engine = BanEngine(["C","D"], 2, list("ABCD"))
+        self.engine.step(Observation(0,False,None,False),0)
+        self.assertEqual(self.step(1,True,0).identity, "A")
+        self.engine.card_released(1.06)
+
+    def step(self, t, mark, free):
+        tiles = (Tile("A",(50,50),mark),Tile("B",(140,50),True),Tile("C",(230,50),False))
+        return self.engine.step(Observation(t,True,9,True,tiles,True,False,free,2),t)
+
+    def test_early_feedback_waits_for_fresh_frame(self):
+        self.assertIsNone(self.step(1.15,False,1))
+        self.assertEqual(self.engine.selected, {"B"})
+        self.assertIsNone(self.step(1.25,False,1))
+        self.assertEqual(self.step(1.28,False,1).identity, "B")
+
+    def test_delayed_counter_does_not_repeat_click(self):
+        for t, mark, free in [(1.8,False,0),(1.85,None,0),(1.9,True,1)]:
+            self.assertIsNone(self.step(t,mark,free))
+            self.assertIsNotNone(self.engine.pending)
+        self.assertEqual(self.step(2,False,1).identity, "B")
+
+    def test_retry_only_when_unchanged(self):
+        self.assertIsNone(self.step(1.68,True,0))
+        self.assertIsNotNone(self.engine.pending)
+        self.assertIsNone(self.step(1.75,True,0))
+        self.assertIsNone(self.engine.pending)
+        self.assertEqual(self.step(1.82,True,0).identity,"A")
+
+    def test_one_press_and_release(self):
+        from unittest.mock import Mock, patch
+        from src.ban_runtime import MouseInput
+        mouse = Mock()
+        with patch("src.ban_runtime.time.sleep") as wait:
+            self.assertTrue(MouseInput.click(mouse,(50,50),lambda: True))
+            wait.assert_called_once_with(.045)
+        self.assertEqual([c.args[0] for c in mouse.button.call_args_list], [2,4])
+
+
+class WandererTests(unittest.TestCase):
+    def test_fast_only_for_distant_last_wanderer(self):
+        order = [str(i) for i in range(90)] + ["A-110"]
+        for start, count, missing, fast in [(0,16,{"A-110"},True),(50,16,{"A-110"},False),
+                                            (0,5,{"A-110"},False),(0,16,{"A-110","70"},False)]:
+            engine = BanEngine(["70","A-110"], 2, order)
+            tiles = [Tile(k,(i*10,30),False) for i,k in enumerate(order[start:start+count])]
+            action = engine._scroll_to(missing,tiles,1)
+            self.assertEqual(action.fast_drag, fast)
+
+
 if __name__=="__main__":
     unittest.main()
 

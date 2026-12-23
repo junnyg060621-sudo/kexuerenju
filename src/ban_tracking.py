@@ -59,6 +59,7 @@ class TopAnchors:
         self.entered_at = None
         self.can_seed = False
         self.anchors = None
+        self.extra_anchors = []
         self.keys = []
         self.votes = 0
 
@@ -67,6 +68,7 @@ class TopAnchors:
         self.entered_at = None
         self.can_seed = False
         self.anchors = None
+        self.extra_anchors = []
         self.keys = []
         self.votes = 0
 
@@ -100,7 +102,20 @@ class TopAnchors:
                     sum(float(patch.std()) >= 8 for patch in patches) < 6):
                 return False
             self.anchors = patches
+            self.extra_anchors = [self.patch(image) for image in images[8:16]]
             self.keys = [identities[index] or f"previous-{index}" for index in range(old_count)]
         self.votes = sum(float(reference.std()) >= 8 and score_patch(patch, reference) >= .86
                          for patch, reference in zip(patches, self.anchors))
-        return self.votes >= 6
+        if self.votes >= 6:
+            return True
+        # 取消三个以上旧 Ban 后，红圈消失会同时改变多个头像。
+        # 仅在剩余红圈与名额一致时，借助后八张未操作的头像复核顶部。
+        if (not stable or self.votes < 3 or len(self.extra_anchors) != 8 or
+                len(images) < 16 or free_slots is None or not 0 < total-free_slots <= len(self.keys) or
+                any(value is None for value in selected[:16]) or
+                sum(selected[:len(self.keys)]) != total-free_slots or
+                any(selected[len(self.keys):16])):
+            return False
+        extra_votes = sum(float(ref.std()) >= 8 and score_patch(self.patch(image), ref) >= .86
+                          for image, ref in zip(images[8:16], self.extra_anchors))
+        return extra_votes >= 6

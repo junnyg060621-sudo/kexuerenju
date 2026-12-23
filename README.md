@@ -1,23 +1,31 @@
 <p align="center"><img src="images/icon.png" width="84" alt="科学忍具图标"></p>
 <h1 align="center">科学忍具</h1>
 <p align="center">替身倒计时 · 秘卷提示 · 赛前忍者预选</p>
-<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.4 正式版</p>
+<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.5 正式版</p>
 
 科学忍具是《火影忍者》手游的非官方桌面工具。可以只开计时和秘卷提示，也可以在匹配前按优先级排好想禁用的忍者。
 
 > **记替身功能仅供好友切磋使用。**
 
-## 下载 v1.0.4
+## 下载 v1.0.5
 
-[下载 Windows x64 安装版](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.4/Kexuerenju-Setup-x64.exe)
+[下载 Windows x64 完整离线安装包（约 253 MB）](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.5/Kexuerenju-Setup-x64.exe)
 
-运行安装程序，选择安装目录，完成后在 Windows 搜索「科学忍具」。无需另装 Python。首次启动需联网下载约 **224 MB** 的依赖，请预留 **1.5 GB** 空间。首次下载和版本更新均显示进度，可取消下载。重新启动时会复用已校验的依赖。安装包未签名。启动时默认向 GitHub 检查正式版更新，可在工具管理中关闭。有新版时左下角显示绿点，点击「有新版本 → 下载更新」选择保存位置。校验完成后退出客户端，运行安装包，选择原安装目录。
+运行安装程序，选择安装目录，完成后在 Windows 搜索「科学忍具」。无需另装 Python。完整离线安装包已包含 Python 和运行依赖，安装和首次启动无需联网，请预留 **1.5 GB** 空间。同步官网头像和检查更新仍需联网。安装包未签名。启动时默认向 GitHub 检查正式版更新，可在工具管理中关闭。有新版时左下角显示绿点，点击「有新版本 → 下载更新」选择保存位置。校验完成后退出客户端，运行安装包，选择原安装目录。
 
-[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.4) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.4/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.4.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
+[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.5) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.5/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.5.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
 
 > 本工具与游戏及模拟器厂商无隶属关系。自动 Ban 默认关闭，开启后会移动鼠标并点击前台窗口，可能影响账号安全。请先核对游戏规则。需要接手时按 **F8** 全局停止。
 
 ![科学忍具首页](images/home.png)
+
+## v1.0.5 更新说明
+
+- 完整离线安装包内置 Python 和全部运行依赖，安装后首次启动无需再下载约 224 MB 的依赖。同步官网头像和检查更新仍需联网。
+- 自动 Ban 取消多个旧选择时，会用下一排头像复核位置，减少反复滚动。调整点击间隔和按住时间，补点前再次核对红圈与剩余名额。
+- 改进宇智波带土「漂泊浪客」的头像识别。只剩他一个目标且距离较远时加快翻页，接近目标后恢复正常速度。
+
+自动 Ban 仍可能漏选，请在倒计时结束前核对。需要手动接管时按 F8。
 
 ## v1.0.4 更新说明
 
@@ -30,7 +38,7 @@
 ## 第一次使用
 
 1. 退出旧版，避免占用 F8。将 **MuMu 模拟器分辨率设为 1600 × 900**，无需修改电脑桌面分辨率。
-2. 打开游戏，查看客户端右上角的连接状态。初始化完成后，计时和秘卷提示可离线使用。
+2. 打开游戏，查看客户端右上角的连接状态。计时和秘卷提示可离线使用。
 3. 在「计时浮窗」里直接拖动预览数字。对局中按住 **Ctrl**，用**鼠标左键**拖动浮窗，松开保存。点「恢复位置」可以找回拖到屏幕外的浮窗。在客户端按 **F9** 切换倒计时显示。
 
 ![计时浮窗位置、字号、透明度与颜色](images/timer.png)
@@ -67,7 +75,7 @@
 
 ## 开发和验证
 
-项目自行编写的代码采用 GNU GPL v3，见 LICENSE。两个包均随附可编辑的源文件、识别参数、构建脚本和依赖锁定清单。未捆绑游戏截图、忍者头像、游戏录像或上游 Git 历史。角色名称和商标归各自权利人所有。识别用亮度统计、几何轮廓与点对比较规则，模型参数见 src/features.json。程序完全在本机推理。资料或授权有疑问请通过项目 Issues 联系维护者。
+项目自行编写的代码采用 GNU GPL v3，见 LICENSE。安装包随附可编辑的源文件、识别参数、构建脚本和依赖锁定清单。未捆绑游戏截图、忍者头像、游戏录像或上游 Git 历史。角色名称和商标归各自权利人所有。识别用亮度统计、几何轮廓与点对比较规则，模型参数见 src/features.json。程序完全在本机推理。资料或授权有疑问请通过项目 Issues 联系维护者。
 
 在 Windows 10/11 x64 使用 Python 3.13。源码目录先运行以下命令，使用独立虚拟环境。
 
@@ -78,9 +86,9 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -B run.py
 ```
 
-打包需要 .NET Framework 4.x 编译器和 Inno Setup 6.7.3。在干净源码目录运行 `py -3.13 -B build.py "ISCC.exe的完整路径"`。可追加第二个参数指定本地 Python 3.13.13 Windows x64 嵌入包，未指定时从 python.org 下载并校验。输出位于 out。已初始化的安装版用 `runtime\python.exe -B test_release.py` 离线测试。用 `科学忍具.exe --check-startup` 验证启动，生成 check.json 和窗口预览，不操作游戏。
+打包需要 .NET Framework 4.x 编译器和 Inno Setup 6.7.3。在干净源码目录运行 `py -3.13 -B build.py "ISCC.exe的完整路径"`。可追加第二个参数指定本地 Python 3.13.13 Windows x64 嵌入包，未指定时从 python.org 下载并校验。第三个参数可指定本地 wheel 缓存目录，默认使用 .downloads。构建时会校验并解包全部依赖，缺失项会在构建机上下载，通过启动探测后生成 out 下的完整离线包。安装版用 `runtime\python.exe -B test_release.py` 离线测试。用 `科学忍具.exe --check-startup` 验证启动，生成 check.json 和窗口预览，不操作游戏。
 
 ## 第三方组件
 
 - CPython 3.13.13 嵌入版来自 python.org，适用许可见 runtime/LICENSE.txt。Inno Setup 简体中文翻译来自 jrsoftware/issrc 的 is-6_7_3 版本。
-- 使用 PyQt6 与 PyQt6-WebEngine 社区版（GPLv3）、Qt 及 Qt WebEngine、NumPy、OpenCV Headless、Pillow、pywin32、mss 等。依赖由用户首次运行时从 PyPI 下载，固定地址和 SHA-256 见 wheels.json。许可与声明见 runtime/Lib/site-packages 下对应组件和 dist-info 目录。
+- 使用 PyQt6 与 PyQt6-WebEngine 社区版（GPLv3）、Qt 及 Qt WebEngine、NumPy、OpenCV Headless、Pillow、pywin32、mss 等。依赖在打包时从 PyPI 获取并校验，随安装包一同安装，固定地址和 SHA-256 见 wheels.json。许可与声明见 runtime/Lib/site-packages 下对应组件和 dist-info 目录。

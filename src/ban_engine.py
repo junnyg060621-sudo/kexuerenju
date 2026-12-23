@@ -36,6 +36,7 @@ class Action:
     center: tuple[int, int] | None = None
     direction: int = 0  # +1 向下，-1 向上
     short_drag: bool = False
+    fast_drag: bool = False
 
 
 class BanEngine:
@@ -54,6 +55,7 @@ class BanEngine:
         self.pinned = []
         self.pending = None
         self.pending_at = 0.0
+        self.card_released_at = None
         self.started_at = None
         self.deadline = None
         self.saw_outside = False
@@ -135,9 +137,17 @@ class BanEngine:
         short = (distance is not None and distance <= 8 and self.scroll_stalls == 0
                  and self.last_short_target != identifier)
         self.last_short_target = identifier if short else None
-        self.record(now, "navigation", target=identifier, distance=distance,
+        # 仅剩远处的漂泊带土时加快下滑。靠近目标或位置不确定时照常逐页找。
+        fast = (candidates == {"A-110"} and self.scroll_direction == 1 and
+                len(positions) >= 8 and distance is not None and distance >= 48 and
+                self.scroll_stalls == 0 and not short)
+        self.record(now, "navigation", target=identifier, distance=distance, fast_drag=fast,
                     visible_range=[lo, hi] if positions else None, short_drag=short)
-        return self._issue(Action("scroll", direction=self.scroll_direction, short_drag=short), now)
+        return self._issue(Action("scroll", direction=self.scroll_direction, short_drag=short, fast_drag=fast), now)
+
+    def card_released(self, now):
+        # Count from the actual mouse-up, not the older frame that requested it.
+        self.card_released_at = self.pending_at = now
 
     def step(self, observation, now):
         if self.finished or observation.timestamp <= self.last_timestamp:
@@ -243,13 +253,21 @@ class BanEngine:
                     self.pending = None
                 else:
                     self.status = "等待红圈与剩余 Ban 位计数一致"
-                    if now - self.pending_at >= .65:
+                    if (observation.timestamp - self.pending_at >= .65 and tile and identity_ok
+                            and tile.selected is (not expected)
+                            and observation.free_slots == self.count - len(self.selected)):
                         # 不重复切换；只在后续再次观测到明确的旧状态时重新决策。
-                        self.record(now, "click_unconfirmed", identity=action.identity)
+                        self.record(now, "click_unconfirmed", identity=action.identity,
+                                    selected=tile.selected, free_slots=observation.free_slots,
+                                    wait=round(observation.timestamp-self.pending_at, 3))
                         self.pending = None
                     return None
         if observation.free_slots != self.count - len(self.selected):
             self.status = "剩余 Ban 位计数与已核实选择不一致，等待画面确认"
+            return None
+        # Accept early feedback, but never chain another action on an animation frame.
+        if self.card_released_at is not None and observation.timestamp - self.card_released_at < .20:
+            self.status = "已核对选择，等待下一次操作"
             return None
         # Clear every obsolete selection while the initial pinned row is
         # visible. Never search for or select a new target before this ends.

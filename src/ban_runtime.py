@@ -88,12 +88,12 @@ class MouseInput:
             return False
         self.button(0x0002)
         try:
-            time.sleep(.018)
+            time.sleep(.045)
         finally:
             self.button(0x0004)
         return True
 
-    def drag(self, start, end, guard, continuation_guard=None):
+    def drag(self, start, end, guard, continuation_guard=None, *, fast=False):
         if not guard():
             return False
         self.move(*start)
@@ -101,11 +101,12 @@ class MouseInput:
             return False
         self.button(0x0002)
         try:
-            for index in range(1, 7):
+            steps = 5 if fast else 6
+            for index in range(1, steps+1):
                 time.sleep(.016)
                 if not (continuation_guard or guard)():
                     return False
-                point = tuple(round(a+(b-a)*index/6) for a, b in zip(start, end))
+                point = tuple(round(a+(b-a)*index/steps) for a, b in zip(start, end))
                 self.move(*point)
         finally:
             self.button(0x0004)
@@ -454,8 +455,9 @@ class BanRuntime(threading.Thread):
             self.engine.record(time.monotonic(), "drag_path", start=start, end=end,
                                direction=action.direction, short_drag=action.short_drag,
                                target=self.engine.scan_target, anchor="observed_card_center")
+        options = {"fast": True} if action.fast_drag else {}
         return self.mouse.drag(start, end, guard,
-                               continuation_guard=lambda: self._drag_guard(frame, geometry))
+                               continuation_guard=lambda: self._drag_guard(frame, geometry), **options)
 
     def _prepare_round(self, observation, now):
         """Latch the real total twice before any destructive input; reset each round."""
@@ -599,7 +601,10 @@ class BanRuntime(threading.Thread):
                 if action.kind == "scroll":
                     # 释放前积压的画面仍可能与拖动前完全一致。
                     self.vision.reset_motion()
-                self.engine.record(time.monotonic(), "input_sent", kind=action.kind, identity=action.identity)
+                released = time.monotonic()
+                if action.kind in ("select", "deselect"):
+                    self.engine.card_released(released)
+                self.engine.record(released, "input_sent", kind=action.kind, identity=action.identity)
                 self._trace("input_sent", kind=action.kind, identity=action.identity)
             else:
                 self.engine.record(time.monotonic(), "input_cancelled", kind=action.kind, identity=action.identity,

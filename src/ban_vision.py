@@ -68,6 +68,12 @@ class PortraitMatcher:
         self.ids = [ninja.id for ninja in catalog.entries]
         self.official_only = True
         icons = [cv2.resize(read_image(catalog.official_icon(n)), (60, 60)) for n in catalog.entries]
+        # 漂泊浪客在游戏中的脸比标准头像小，按官网原图生成多尺度参照。
+        self.wanderer = []
+        if "A-110" in self.ids:
+            gray = cv2.cvtColor(icons[self.ids.index("A-110")], cv2.COLOR_BGR2GRAY)
+            self.wanderer = [cv2.GaussianBlur(cv2.resize(gray, (s,s)), (5,5), .85)[20:47,14:49]
+                             for s in (50,52,54,56,58)]
         # 截图中的金框宽度、行定位误差会改变脸部相对位置。同一忍者的不同对齐方式合并计分。
         primary = ((59,2,2), (58,3,3), (58,2,3), (59,2,3), (61,0,1), (59,2,1))
         # 部分官网头像的脸比游戏卡片偏下，首次未命中再扩大对齐范围。
@@ -89,13 +95,20 @@ class PortraitMatcher:
         return (self.ids[index] if accepted else None), score
 
     def match(self, image, threshold=.83, margin=.08):
-        patch = cv2.resize(image, (64,64))[21:51,16:52]
+        card = cv2.resize(image, (64,64))
+        patch = card[21:51,16:52]
         feature = icon_feature(patch)
         scores = (self.icon_vectors @ feature).reshape(-1,len(self.ids)).max(axis=0)
         official = self._winner(scores, threshold, margin)
         if official[0] is None:
             aligned = self.structure_vectors @ face_structure(feature)[0]
             official = self._winner(aligned.reshape(-1,len(self.ids)).max(axis=0), threshold, margin)
+        if official[0] is None and self.wanderer:
+            region = cv2.cvtColor(card[16:59,9:61], cv2.COLOR_BGR2GRAY)
+            score = max(float(cv2.matchTemplate(region, ref, cv2.TM_CCOEFF_NORMED).max())
+                        for ref in self.wanderer)
+            if score >= max(.83, threshold):
+                return "A-110", score
         return official
 
     def match_selected(self, image):
