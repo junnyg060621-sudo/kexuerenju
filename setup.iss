@@ -1,8 +1,8 @@
 [Setup]
 AppId={{905B50CC-9939-419B-B2CD-6902E62445D5}
 AppName=科学忍具
-AppVersion=1.0.5
-AppVerName=科学忍具 1.0.5
+AppVersion=1.0.6
+AppVerName=科学忍具 1.0.6
 DefaultDirName={localappdata}\Programs\科学忍具
 DisableDirPage=no
 DisableWelcomePage=no
@@ -15,7 +15,7 @@ Compression=zip/1
 WizardStyle=modern
 SetupIconFile=prototype\ninju.ico
 UninstallDisplayIcon={app}\科学忍具.exe
-UninstallDisplayName=科学忍具 1.0.5
+UninstallDisplayName=科学忍具 1.0.6
 RestartApplications=no
 [Languages]
 Name: "zh"; MessagesFile: "ChineseSimplified.isl"

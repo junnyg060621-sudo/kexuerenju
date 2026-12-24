@@ -30,11 +30,15 @@ try:
     import winsound
 
     def play_beep():
-        winsound.Beep(1000, 150)
+        try:
+            winsound.Beep(1000, 150)
+            return True
+        except (OSError, RuntimeError):
+            return False
 except ImportError:
 
     def play_beep():
-        pass
+        return False
 
 
 class OverlayWindow(QWidget):
@@ -83,7 +87,8 @@ class OverlayWindow(QWidget):
         self._timer.timeout.connect(self._update_display)
         self._timer.start(100)  # 100ms 刷新
 
-        self._last_remaining = 0
+        self.beep_enabled = True
+        self.beep_seconds = 3
         self._hint_active = False
         self._last_window_rect: tuple[int, int, int, int] | None = None
 
@@ -92,6 +97,8 @@ class OverlayWindow(QWidget):
 
     def configure(self, prefs):
         self.show_timer, self.show_scroll = prefs["timer"], prefs["scroll"]
+        self.beep_enabled = prefs.get("beep", True)
+        self.beep_seconds = prefs.get("beepSeconds", 3)
         self.text_color = prefs["color"]
         self.setWindowOpacity(prefs["opacity"] / 100)
         font = QFont("Consolas", 36, QFont.Weight.Bold)
@@ -207,7 +214,8 @@ class OverlayWindow(QWidget):
         else:
             remaining, estimated, ready = self.state.get_remaining(), False, False
 
-        if self.show_timer and not estimated and 0 < remaining <= 3 < self._last_remaining:
+        if (self.show_timer and self.beep_enabled and not estimated and not ready
+                and remaining == self.beep_seconds and self.state.check_beep(self.beep_seconds)):
             play_beep()
 
         color = "#00ff00" if ready else ("#ff4444" if 0 < remaining <= 3 else self.text_color)
@@ -222,7 +230,6 @@ class OverlayWindow(QWidget):
             self.update()
         if not self.isVisible():
             self.show()
-        self._last_remaining = remaining
 
     def paintEvent(self, event) -> None:
         if self._hint_active:

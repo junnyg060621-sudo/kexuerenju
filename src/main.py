@@ -79,7 +79,7 @@ def main(startup_check=None):
         ],
     )
     logging.info(
-        "科学忍具 build=1.0.5 启动 config=%s mode=%s confirmation_ms=%s CD=15s",
+        "科学忍具 build=1.0.6 启动 config=%s mode=%s confirmation_ms=%s CD=15s",
         CONFIG_PATH, config.detection_mode, config.confirmation_ms,
     )
 

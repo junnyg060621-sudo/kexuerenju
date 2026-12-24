@@ -1,23 +1,28 @@
 <p align="center"><img src="images/icon.png" width="84" alt="科学忍具图标"></p>
 <h1 align="center">科学忍具</h1>
 <p align="center">替身倒计时 · 秘卷提示 · 赛前忍者预选</p>
-<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.5 正式版</p>
+<p align="center">Windows x64　·　MuMu 模拟器　·　v1.0.6 正式版</p>
 
 科学忍具是《火影忍者》手游的非官方桌面工具。可以只开计时和秘卷提示，也可以在匹配前按优先级排好想禁用的忍者。
 
 > **记替身功能仅供好友切磋使用。**
 
-## 下载 v1.0.5
+## 下载 v1.0.6
 
-[下载 Windows x64 完整离线安装包（约 253 MB）](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.5/Kexuerenju-Setup-x64.exe)
+[下载 Windows x64 完整离线安装包（约 253 MB）](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.6/Kexuerenju-Setup-x64.exe)
 
 运行安装程序，选择安装目录，完成后在 Windows 搜索「科学忍具」。无需另装 Python。完整离线安装包已包含 Python 和运行依赖，安装和首次启动无需联网，请预留 **1.5 GB** 空间。同步官网头像和检查更新仍需联网。安装包未签名。启动时默认向 GitHub 检查正式版更新，可在工具管理中关闭。有新版时左下角显示绿点，点击「有新版本 → 下载更新」选择保存位置。校验完成后退出客户端，运行安装包，选择原安装目录。
 
-[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.5) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.5/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.5.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
+[发布说明](https://github.com/junnyg060621-sudo/kexuerenju/releases/tag/v1.0.6) · [SHA-256 校验值](https://github.com/junnyg060621-sudo/kexuerenju/releases/download/v1.0.6/SHA256SUMS.txt) · [对应源码](https://github.com/junnyg060621-sudo/kexuerenju/archive/refs/tags/v1.0.6.zip) · [反馈问题](https://github.com/junnyg060621-sudo/kexuerenju/issues/new?template=bug.yml)
 
 > 本工具与游戏及模拟器厂商无隶属关系。自动 Ban 默认关闭，开启后会移动鼠标并点击前台窗口，可能影响账号安全。请先核对游戏规则。需要接手时按 **F8** 全局停止。
 
 ![科学忍具首页](images/home.png)
+
+## v1.0.6 更新说明
+
+- 在「计时浮窗」中新增倒计时提示音开关、提醒时间和试听按钮。默认开启，在剩余 3 秒时提醒，可选 1–15 秒。设置会自动保存。
+- 双方使用同一设置，各自倒计时到指定秒数时响一次。短冷却未经过该秒数时不响。带问号的倒计时保持静音，最后 3 秒仍会变红。
 
 ## v1.0.5 更新说明
 

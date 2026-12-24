@@ -24,6 +24,12 @@ UI = Path(__file__).resolve().parents[1] / "prototype"
 
 
 def validate(p, catalog):
+    # Older client.json files have no audio preferences.
+    p.setdefault("beep", True)
+    p.setdefault("beepSeconds", 3)
+    if (type(p["beep"]) is not bool or type(p["beepSeconds"]) is not int
+            or not 1 <= p["beepSeconds"] <= 15):
+        raise ValueError("提示音时间必须为 1 至 15 秒")
     relative = p.get("relative", [False, False])
     if not isinstance(relative, list) or len(relative) != 2 or not all(type(x) == bool for x in relative):
         raise ValueError("浮窗定位参数无效")
@@ -87,7 +93,7 @@ class Bridge(QObject):
         self.path = catalog.data_dir / "client.json"
         self.plan, self.error = BanPlan.load(catalog.data_dir)
         self.prefs = dict(plans=[dict(name="默认方案", ids=self.plan.targets)], index=0,
-                          timer=True, scroll=True, official=True, size=48, opacity=100,
+                          timer=True, beep=True, beepSeconds=3, scroll=True, official=True, size=48, opacity=100,
                           color="#00ff00", xy=[[8, 16], [79, 16]])
         try:
             p = json.loads(self.path.read_bytes()) if self.path.exists() else self.prefs
@@ -151,6 +157,10 @@ class Bridge(QObject):
             if action == "ready":
                 self.ready = True
                 self.previous = None
+            elif action == "previewBeep":
+                from src.overlay import play_beep
+                if not play_beep():
+                    return "提示音播放失败，请检查系统播放设备"
             elif action == "manage":
                 return self.options.open()
             elif action == "cancelUpdate":
@@ -266,7 +276,7 @@ class Bridge(QObject):
 class BetaWindow(QMainWindow):
     def __init__(self, catalog, runtime, hotkey, overlays, enabled, checking=False):
         super().__init__()
-        self.setWindowTitle("科学忍具 · v1.0.5")
+        self.setWindowTitle("科学忍具 · v1.0.6")
         self.setWindowIcon(QIcon(str(UI / "ninju.ico")))
         self.setMinimumSize(900, 580)
         screen = self.screen().availableGeometry()

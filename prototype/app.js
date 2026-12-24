@@ -16,7 +16,7 @@ document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i
 const names=['首页','自动 Ban','计时浮窗','忍者图鉴','对局记录','偏好设置','关于科学忍具'];
 $('#nav').innerHTML=['home','ban','clock','grid','history'].map((n,i)=>'<button data-go="'+i+'" title="'+names[i]+'">'+icon(n)+'<span>'+names[i]+'</span></button>').join('');
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const defaults=()=>({plans:[{name:'日常段位',ids:[...initial]}],index:0,timer:true,scroll:true,official:true,size:43,opacity:96,color:'#79eaac',xy:[[8,16],[79,16]]});
+const defaults=()=>({plans:[{name:'日常段位',ids:[...initial]}],index:0,timer:true,beep:true,beepSeconds:3,scroll:true,official:true,size:43,opacity:96,color:'#79eaac',xy:[[8,16],[79,16]]});
 let prefs=defaults(),page=0,filter='',rank='',countEnd=0,toastId,dragIndex;
 const desktop=typeof client!=='undefined';
 const storeKey='kexue-ninju-ui-preview-v1';
@@ -51,7 +51,14 @@ function drawGrid(){let box=$('#grid');if(!box)return;let items=Object.entries(n
 box.innerHTML=items.map(([id,n])=>{let p=ids().indexOf(id)+1;return '<button class="tile '+(p?'active':'')+'" data-person="'+id+'" title="'+esc(label(id))+'">'+avatar(id,p)+'<strong>'+esc(shortName(id))+'</strong><small>'+esc(n.form)+'</small></button>'}).join('')||'<div class="emptytext">未找到忍者，试试角色名或形态。</div>'}
 function editor(){return '<section class="editor">'+gallery()+'<div class="panel col">'+heading('优先级<span class="tag">'+ids().length+' / 5</span>','<button data-act="new">'+icon('plus')+'新方案</button>')+'<div class="row" style="margin-top:12px">'+planSelect()+'<button title="编辑方案" data-act="rename">'+icon('edit')+'</button></div>'+
 '<div class="list">'+ids().map((id,i)=>'<div class="row pick" draggable="true" data-order="'+i+'"><em>'+(i+1)+'</em>'+avatar(id)+'<div class="info"><b>'+esc(ninjas[id].name)+'</b><small>'+esc(ninjas[id].form)+'</small></div><div class="stack">'+['up','down'].map((a,j)=>'<button title="'+(j?'下移':'上移')+'" data-move="'+i+','+(i+(j?1:-1))+'" '+((j?i===ids().length-1:!i)?'disabled':'')+'>'+icon(a)+'</button>').join('')+'</div><button title="移除" data-remove="'+id+'">'+icon('close')+'</button></div>').join('')+(!ids().length?'<p class="emptytext">点击头像加入名单。</p>':'')+'</div><div class="asidefoot"><p>拖动调整顺序。按优先级禁用，名额有余时保留游戏原选。</p><button class="primary" data-go="0">'+icon('check')+'完成编辑</button></div></div></section>'}
-function overlay(){return '<section><div class="preview">'+art()+prefs.xy.map(([x,y],i)=>'<div class="counter" data-side="'+i+'" style="left:'+x+'%;top:'+y+'%;font-size:'+prefs.size+'px;color:'+prefs.color+';opacity:'+prefs.opacity/100+'">'+(prefs.timer?'<span>'+(i?8:15)+'</span>':'')+(prefs.scroll?icon('scroll'):'')+'</div>').join('')+'<span class="previewhint">在预览区直接拖动数字即可调整位置</span></div>'+quickGuide()+'<div class="split"><div class="panel">'+heading('浮窗外观','<button data-act="resetpos">恢复位置</button>')+[['size','字号',24,64],['opacity','不透明度',25,100]].map(([k,name,min,max])=>'<div class="switchrow slider"><span>'+name+'</span><input aria-label="'+name+'" type="range" min="'+min+'" max="'+max+'" value="'+prefs[k]+'" data-style="'+k+'"><em id="'+k+'">'+prefs[k]+'</em></div>').join('')+'<div class="switchrow">数字颜色<input type="color" aria-label="数字颜色" data-style="color" value="'+prefs.color+'"></div></div><div class="panel">'+heading('显示内容')+toggle('timer','替身倒计时')+toggle('scroll','秘卷图标')+'<button style="margin-top:18px" class="secondary" data-act="countdown">'+(countEnd?'停止预览':'预览 15 秒倒计时')+'</button></div></div></section>'}
+function soundSettings(){
+ if(!desktop)return ''
+ const options=Array.from({length:15},(_,i)=>'<option value="'+(i+1)+'"'+(prefs.beepSeconds===i+1?' selected':'')+'>剩余 '+(i+1)+' 秒</option>').join('')
+ return '<div class="panel row sound-settings">'+toggle('beep','倒计时提示音','双方独立提醒，带问号的倒计时保持静音。')+
+  '<label class="row">提醒时间<select id="beepSeconds"'+(prefs.beep?'':' disabled')+'>'+options+'</select></label>'+
+  '<button class="secondary" data-act="previewBeep"'+(prefs.beep?'':' disabled')+'>试听</button></div>'
+}
+function overlay(){return '<section><div class="preview">'+art()+prefs.xy.map(([x,y],i)=>'<div class="counter" data-side="'+i+'" style="left:'+x+'%;top:'+y+'%;font-size:'+prefs.size+'px;color:'+prefs.color+';opacity:'+prefs.opacity/100+'">'+(prefs.timer?'<span>'+(i?8:15)+'</span>':'')+(prefs.scroll?icon('scroll'):'')+'</div>').join('')+'<span class="previewhint">在预览区直接拖动数字即可调整位置</span></div>'+soundSettings()+quickGuide()+'<div class="split"><div class="panel">'+heading('浮窗外观','<button data-act="resetpos">恢复位置</button>')+[['size','字号',24,64],['opacity','不透明度',25,100]].map(([k,name,min,max])=>'<div class="switchrow slider"><span>'+name+'</span><input aria-label="'+name+'" type="range" min="'+min+'" max="'+max+'" value="'+prefs[k]+'" data-style="'+k+'"><em id="'+k+'">'+prefs[k]+'</em></div>').join('')+'<div class="switchrow">数字颜色<input type="color" aria-label="数字颜色" data-style="color" value="'+prefs.color+'"></div></div><div class="panel">'+heading('显示内容')+toggle('timer','替身倒计时')+toggle('scroll','秘卷图标')+'<button style="margin-top:18px" class="secondary" data-act="countdown">'+(countEnd?'停止预览':'预览 15 秒倒计时')+'</button></div></div></section>'}
 function shortcuts(){return [...(desktop?[['停止自动 Ban（全局）','F8']]:[]),['显示或隐藏倒计时','F9'],['搜索忍者','Ctrl + F'],['关闭弹窗','Esc']].map(([a,k])=>'<div class="switchrow">'+a+'<kbd>'+k+'</kbd></div>').join('')}
 function settings(){if(desktop)return desktopSettings();return '<section><div class="split"><div class="panel">'+heading('预览偏好')+toggle('official','仅用官网头像','展示选项，不会改变实际游戏识别。')+toggle('timer','显示倒计时')+toggle('scroll','显示秘卷')+'</div><div class="panel">'+heading('快捷键')+shortcuts()+'</div></div><div class="panel">'+heading('本地数据','<button data-act="reset">重置预览</button>')+'<p>此原型仅在当前浏览器保存方案与偏好，不连接 MuMu，不注册全局热键。历史对局为只读快照。</p></div></section>'}
 function render(){const scroll=$('#grid')?.scrollTop||0;$('#title').textContent=names[page];document.querySelectorAll('aside [data-go]').forEach(b=>b.classList.toggle('on',+b.dataset.go===page));
@@ -68,6 +75,7 @@ function tick(){
 }
 setInterval(tick,150)
 function action(a){
+ if(a==='previewBeep')return cmd('previewBeep')
  if(a==='close')return modal.close()
  if(a==='keys')return popup('快捷键',shortcuts()+'<p>除全局键外，需在客户端窗口使用。</p>'+quickGuide())
  if(a==='reset')return popup('重置预览？','<p>将移除自建方案并恢复原始预选，不影响正式客户端。</p><button class="primary" data-act="restore">重置</button>')
@@ -96,7 +104,7 @@ document.onclick=e=>{let el=e.target.closest('button');if(!el)return;let d=el.da
 stage.oninput=e=>{let el=e.target;if(el.id==='search'){filter=el.value;drawGrid();$('#grid').scrollTop=0}
  let k=el.dataset.style;if(!k)return;prefs[k]=k==='color'?el.value:+el.value;if(k!=='color')$('#'+k).textContent=el.value;
  document.querySelectorAll('.counter').forEach(c=>{c.style.fontSize=prefs.size+'px';c.style.opacity=prefs.opacity/100;c.style.color=prefs.color});save()}
-stage.onchange=e=>{if(e.target.id==='plans'){prefs.index=+e.target.value;save();render()}}
+stage.onchange=e=>{if(e.target.id==='beepSeconds'){prefs.beepSeconds=Number(e.target.value);save();return}if(e.target.id==='plans'){prefs.index=+e.target.value;save();render()}}
 stage.ondragstart=e=>{let el=e.target.closest('.pick');if(!el)return e.preventDefault();dragIndex=+el.dataset.order;e.dataTransfer.setData('text/plain',String(dragIndex))}
 stage.ondragover=e=>{if(dragIndex==null)return;e.preventDefault();let el=e.target.closest('.pick');document.querySelectorAll('.pick').forEach(p=>p.classList.toggle('dragover',p===el))}
 stage.ondrop=e=>{e.preventDefault();let el=e.target.closest('.pick');if(el&&dragIndex!=null)move(dragIndex,+el.dataset.order);dragIndex=null}

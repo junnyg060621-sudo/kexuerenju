@@ -241,3 +241,37 @@ class RuleTests(unittest.TestCase):
                               detector=SimpleNamespace(slot=None, side="left"))
         self.assertEqual(actual.row.count, 3)
 
+
+class AlertTests(unittest.TestCase):
+    def test_display_alert(self):
+        from src.overlay import OverlayWindow
+        from unittest.mock import Mock
+        for seconds, enabled, special, estimated, ready, expected in [
+            (1,True,False,False,False,1), (3,True,False,False,False,1),
+            (15,True,False,False,False,1), (6,True,True,False,False,1),
+            (12,True,True,False,False,0), (5,False,False,False,False,0),
+            (4,True,False,True,False,0), (3,True,False,False,True,0)]:
+            state = TargetState()
+            view = Mock(state=state, _tracking_enabled=True, _hint_active=False,
+                        show_timer=True, beep_enabled=enabled, beep_seconds=seconds)
+            with patch('src.detector.time.monotonic', return_value=100) as now, patch('src.overlay.play_beep') as sound:
+                state.trigger(100, estimated=estimated, special=special)
+                state.set_ready(ready)
+                for step in range(32):
+                    now.return_value = 100 + step/2
+                    OverlayWindow._update_display(view)
+                    if sound.called:
+                        self.assertLessEqual(state.get_remaining(), seconds)
+                self.assertEqual(sound.call_count, expected)
+
+    def test_legacy_alert_preferences(self):
+        from src.beta_client import validate
+        prefs = dict(plans=[dict(name="test",ids=[])], index=0, timer=True, scroll=True,
+                     official=True, size=48, color="#00ff00", opacity=100, xy=[[8,16],[79,16]])
+        validate(prefs, None)
+        self.assertEqual((prefs["beep"], prefs["beepSeconds"]), (True,3))
+        for bad in [0,16,True,1.5,"3"]:
+            with self.assertRaises(ValueError):
+                validate(dict(prefs, beepSeconds=bad), None)
+        with self.assertRaises(ValueError):
+            validate(dict(prefs, beep=1), None)

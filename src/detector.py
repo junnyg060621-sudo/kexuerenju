@@ -150,16 +150,15 @@ class TargetState:
     def get_remaining(self) -> int:
         return self.display()[0]
 
-    def check_beep(self) -> bool:
-        """返回 True 表示应该播放提示音"""
+    def check_beep(self, seconds=3) -> bool:
+        """同一次已确认的冷却最多提醒一次，按浮窗显示的整秒判断。"""
         with self._lock:
-            if self._cd_end_time == 0 or self._beep_played:
+            if self._ready or self._estimated or self._beep_played:
                 return False
-            if time.monotonic() >= self._cd_end_time:
-                self._beep_played = True
-                self._cd_end_time = 0
-                return True
-            return False
+            if math.ceil(self._cd_end_time - time.monotonic()) != seconds:
+                return False
+            self._beep_played = True
+            return True
 
 
 class ChakraDetector:
